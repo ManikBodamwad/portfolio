@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { bus } from './bus'
 import {
   cases,
@@ -12,7 +12,6 @@ import {
   ticker,
 } from './data'
 
-const Scene = lazy(() => import('./Scene.jsx'))
 
 const HOLD_MS = 1100
 
@@ -144,7 +143,7 @@ function Boot({ onEnter }) {
           </svg>
           <span className="hold-label mono">{ready ? (hold > 0 ? 'KEEP HOLDING' : 'HOLD TO ENTER') : 'LOADING'}</span>
         </button>
-        <p className="boot-hint mono">{ready ? 'press and hold · or hold space' : 'indexing 900 vectors'}</p>
+        <p className="boot-hint mono">{ready ? 'press and hold · or hold space' : 'warming up the stars'}</p>
       </div>
 
       <div className="boot-count" aria-hidden="true">
@@ -474,6 +473,124 @@ function useFx() {
   }, [])
 }
 
+/* Living background for the hero: twinkling four-point stars that drift upward,
+   swell and brighten near the cursor, and get nudged away by it. */
+function Sky() {
+  const ref = useRef(null)
+  useEffect(() => {
+    const canvas = ref.current
+    const hero = canvas?.parentElement
+    const ctx = canvas?.getContext('2d')
+    if (!ctx || !hero) return
+    const COLS = ['#fbf4de', '#fbf4de', '#fff3a8', '#ffd23f', '#1e3a14', '#ffffff']
+    let W = 0
+    let H = 0
+    let dpr = 1
+    let stars = []
+    let raf = 0
+    let visible = true
+    const mouse = { x: -9999, y: -9999 }
+
+    const build = () => {
+      const r = hero.getBoundingClientRect()
+      dpr = Math.min(devicePixelRatio || 1, 2)
+      W = Math.ceil(r.width)
+      H = Math.ceil(r.height)
+      canvas.width = W * dpr
+      canvas.height = H * dpr
+      const n = Math.round(Math.min(130, Math.max(44, (W * H) / 11000)))
+      stars = Array.from({ length: n }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        ox: 0,
+        oy: 0,
+        s: 4 + Math.pow(Math.random(), 2.2) * 15,
+        ph: Math.random() * 6.28,
+        sp: 0.6 + Math.random() * 1.6,
+        vy: 0.06 + Math.random() * 0.22,
+        rot: Math.random() * 1.2,
+        c: COLS[(Math.random() * COLS.length) | 0],
+      }))
+    }
+
+    const star = (x, y, r, rot) => {
+      ctx.save()
+      ctx.translate(x, y)
+      ctx.rotate(rot)
+      ctx.beginPath()
+      ctx.moveTo(0, -r)
+      ctx.quadraticCurveTo(0, 0, r, 0)
+      ctx.quadraticCurveTo(0, 0, 0, r)
+      ctx.quadraticCurveTo(0, 0, -r, 0)
+      ctx.quadraticCurveTo(0, 0, 0, -r)
+      ctx.fill()
+      ctx.restore()
+    }
+
+    const frame = (now) => {
+      raf = requestAnimationFrame(frame)
+      if (!visible) return
+      const t = now / 1000
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ctx.clearRect(0, 0, W, H)
+      for (const st of stars) {
+        if (!bus.reduced) {
+          st.y -= st.vy
+          if (st.y < -20) {
+            st.y = H + 20
+            st.x = Math.random() * W
+          }
+        }
+        // cursor: stars lean away a little, swell and glow when it is close
+        const dx = st.x + st.ox - mouse.x
+        const dy = st.y + st.oy - mouse.y
+        const d = Math.hypot(dx, dy)
+        let near = 0
+        let tx = 0
+        let ty = 0
+        if (d < 170 && !bus.reduced) {
+          near = 1 - d / 170
+          tx = (dx / (d || 1)) * near * 38
+          ty = (dy / (d || 1)) * near * 38
+        }
+        st.ox += (tx - st.ox) * 0.1
+        st.oy += (ty - st.oy) * 0.1
+        const tw = 0.5 + 0.5 * Math.sin(t * st.sp + st.ph)
+        const r = st.s * (0.35 + 0.75 * tw * tw) * (1 + near * 1.1)
+        ctx.globalAlpha = Math.min(1, 0.35 + 0.65 * tw + near * 0.5)
+        ctx.fillStyle = st.c
+        star(st.x + st.ox, st.y + st.oy, r, st.rot + t * 0.08 * st.sp + near * 1.2)
+      }
+      ctx.globalAlpha = 1
+    }
+
+    const onMove = (e) => {
+      const r = canvas.getBoundingClientRect()
+      mouse.x = e.clientX - r.left
+      mouse.y = e.clientY - r.top
+    }
+    let rt = 0
+    const onResize = () => {
+      clearTimeout(rt)
+      rt = setTimeout(build, 200)
+    }
+    const io = new IntersectionObserver(([en]) => (visible = en.isIntersecting))
+    io.observe(hero)
+    build()
+    raf = requestAnimationFrame(frame)
+    addEventListener('pointermove', onMove)
+    addEventListener('resize', onResize)
+    return () => {
+      cancelAnimationFrame(raf)
+      clearTimeout(rt)
+      io.disconnect()
+      removeEventListener('pointermove', onMove)
+      removeEventListener('resize', onResize)
+    }
+  }, [])
+  return <canvas className="sky-canvas" ref={ref} aria-hidden="true" />
+}
+
 /* Name built from particles: they swirl in on entry, scatter from the cursor and
    from clicks, then spring back. The h1 stays in the DOM (hidden) for a11y/SEO. */
 function NameParticles() {
@@ -678,7 +795,7 @@ function NameParticles() {
   return <canvas className="name-canvas" ref={ref} aria-hidden="true" />
 }
 
-/* Cursor effects: squishy blob trail, magnetic buttons, colour-field parallax.
+/* Cursor effects: squishy blob trail, magnetic buttons, sparkle trail.
    One rAF loop; desktop pointers only; skipped for reduced motion. */
 const MAGNETIC = '.btn, .nav a, .badge, .chip, .case-toggle, .pill, .lib-links a'
 
@@ -700,8 +817,6 @@ function useCursorFx() {
     })
     const mouse = { x: -100, y: -100, seen: false }
     const mags = new Map()
-    let ox = 0
-    let oy = 0
     let raf = 0
 
     const SPARK = ['#ff6a1a', '#1e3a14', '#fbf4de', '#ffd23f', '#c9de7e']
@@ -769,14 +884,6 @@ function useCursorFx() {
         }
       })
 
-      // calm colour field drifts with the pointer
-      const hero = document.querySelector('.hero')
-      if (hero) {
-        ox += ((mouse.x / innerWidth - 0.5) * 2 - ox) * 0.04
-        oy += ((mouse.y / innerHeight - 0.5) * 2 - oy) * 0.04
-        hero.style.setProperty('--ox', ox.toFixed(3))
-        hero.style.setProperty('--oy', oy.toFixed(3))
-      }
       raf = requestAnimationFrame(loop)
     }
 
@@ -821,9 +928,6 @@ export default function App() {
   return (
     <>
       <Cursor />
-      <Suspense fallback={null}>
-        <Scene />
-      </Suspense>
       <div className="progress" aria-hidden="true" />
       <div className="grain" aria-hidden="true" />
 
@@ -848,13 +952,7 @@ export default function App() {
         </nav>
 
         <header className="hero" id="top">
-          <div className="hero-bg" aria-hidden="true">
-            <i className="orb o1" />
-            <i className="orb o2" />
-            <i className="orb o3" />
-            <i className="orb o4" />
-            <i className="orb o5" />
-          </div>
+          <Sky />
           <NameParticles />
           <div className="pills mono">
             <span className="pill">Ex-PwC Advisory</span>
@@ -1022,7 +1120,7 @@ export default function App() {
             </a>
           </div>
           <footer className="foot mono">
-            © {new Date().getFullYear()} Manik Bodamwad · built with React + Three.js · click anywhere, it reacts
+            © {new Date().getFullYear()} Manik Bodamwad · built with React + canvas · move your mouse, click anywhere
           </footer>
         </section>
       </main>

@@ -1,6 +1,6 @@
 # Manik Bodamwad — portfolio
 
-Interactive portfolio built with React, Vite and Three.js. A 900-point vector-space network reacts to the mouse, ripples on click, and follows the scroll; a hold-to-enter intro opens the site; live demos open in an in-page viewer.
+Interactive portfolio built with React and Vite. The name is drawn from particles that scatter from the cursor, a twinkling star field drifts behind it, and a hold-to-enter intro opens the site; live demos open in an in-page viewer.
 
 ## Develop
 
