@@ -341,6 +341,129 @@ function Viewer({ project, onClose }) {
   )
 }
 
+/* ------------------------------------------------------- motion helpers */
+
+function Letters({ text, start = 0 }) {
+  return (
+    <>
+      {[...text].map((c, i) => (
+        <span className="ch" style={{ '--i': start + i }} key={i} aria-hidden="true">
+          {c}
+        </span>
+      ))}
+    </>
+  )
+}
+
+function Badge() {
+  return (
+    <a className="badge" href={links.linkedin} target="_blank" rel="noreferrer" data-hover aria-label="Connect on LinkedIn">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" />
+        </defs>
+        <text>
+          <textPath href="#circ">open to founders · building ai systems · </textPath>
+        </text>
+      </svg>
+      <span className="core">↗</span>
+    </a>
+  )
+}
+
+// Ticker speed follows scroll velocity and flips direction with it.
+function Ticker() {
+  const track = useRef(null)
+  useEffect(() => {
+    let x = 0
+    let dir = -1
+    let lastY = window.scrollY
+    let vel = 0
+    let id
+    const loop = () => {
+      const y = window.scrollY
+      const dy = y - lastY
+      lastY = y
+      vel += (Math.abs(dy) - vel) * 0.12
+      if (dy !== 0) dir = dy > 0 ? -1 : 1
+      x += dir * (0.7 + vel * 0.55)
+      const el = track.current
+      if (el) {
+        const w = el.scrollWidth / 3
+        if (x <= -w) x += w
+        if (x > 0) x -= w
+        el.style.transform = `translate3d(${x}px,0,0)`
+      }
+      id = requestAnimationFrame(loop)
+    }
+    id = requestAnimationFrame(loop)
+    return () => cancelAnimationFrame(id)
+  }, [])
+  return (
+    <div className="ticker" aria-hidden="true">
+      <div className="ticker-track" ref={track}>
+        {[...ticker, ...ticker, ...ticker].map((t, i) => (
+          <span key={i}>
+            {t} <b>✺</b>{' '}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// Scroll progress bar, click bursts and 3D card tilt, all via cheap global listeners.
+function useFx() {
+  useEffect(() => {
+    const bar = document.querySelector('.progress')
+    const onScroll = () => {
+      const h = document.documentElement.scrollHeight - innerHeight
+      if (bar) bar.style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`
+    }
+    const onDown = (e) => {
+      if (e.target.closest('.boot-wrap')) return
+      const n = bus.reduced ? 0 : 16
+      for (let i = 0; i < n; i++) {
+        const d = document.createElement('span')
+        d.className = `burst s${i % 4}`
+        const a = (Math.PI * 2 * i) / n + Math.random() * 0.5
+        const r = 60 + Math.random() * 110
+        d.style.left = e.clientX + 'px'
+        d.style.top = e.clientY + 'px'
+        d.style.setProperty('--dx', Math.cos(a) * r + 'px')
+        d.style.setProperty('--dy', Math.sin(a) * r + 'px')
+        d.style.setProperty('--rot', (Math.random() * 360 - 180) + 'deg')
+        document.body.appendChild(d)
+        setTimeout(() => d.remove(), 950)
+      }
+    }
+    const onMove = (e) => {
+      const el = e.target.closest?.('.case, .lib')
+      document.querySelectorAll('.case[style*="--rx"], .lib[style*="--rx"]').forEach((c) => {
+        if (c !== el) {
+          c.style.removeProperty('--rx')
+          c.style.removeProperty('--ry')
+        }
+      })
+      if (!el || bus.reduced) return
+      const r = el.getBoundingClientRect()
+      const px = (e.clientX - r.left) / r.width - 0.5
+      const py = (e.clientY - r.top) / r.height - 0.5
+      el.style.setProperty('--ry', `${px * 7}deg`)
+      el.style.setProperty('--rx', `${-py * 7}deg`)
+    }
+    addEventListener('scroll', onScroll, { passive: true })
+    addEventListener('pointerdown', onDown)
+    addEventListener('pointermove', onMove)
+    onScroll()
+    return () => {
+      removeEventListener('scroll', onScroll)
+      removeEventListener('pointerdown', onDown)
+      removeEventListener('pointermove', onMove)
+    }
+  }, [])
+}
+
 /* -------------------------------------------------------------------- app */
 
 export default function App() {
@@ -359,6 +482,7 @@ export default function App() {
   }, [])
 
   useReveal()
+  useFx()
 
   useEffect(() => {
     document.body.style.overflow = entered ? '' : 'hidden'
@@ -373,7 +497,7 @@ export default function App() {
       <Suspense fallback={null}>
         <Scene />
       </Suspense>
-      <div className="vignette" aria-hidden="true" />
+      <div className="progress" aria-hidden="true" />
       <div className="grain" aria-hidden="true" />
 
       {!entered && (
@@ -385,27 +509,29 @@ export default function App() {
       <main className={`site ${leaving || entered ? 'live' : ''}`}>
         <nav className="nav mono">
           <a href="#top" className="brand">
-            M.B<span>●</span>
+            M.B
           </a>
-          <div>
-            <a href="#experience">Experience</a>
-            <a href="#cases">Case studies</a>
-            <a href="#libraries">Libraries</a>
-            <a href="#work">Work</a>
-            <a href="#contact">Contact</a>
-          </div>
+          <a href="#experience">Experience</a>
+          <a href="#cases">Cases</a>
+          <a href="#libraries">Libraries</a>
+          <a href="#work">Work</a>
+          <a href="#contact" className="cta-pill">
+            Say hi
+          </a>
         </nav>
 
         <header className="hero" id="top">
-          <div className="mono eyebrow">Ex-PwC Advisory · MBA, IIM Lucknow · AI systems</div>
-          <h1>
-            <span className="line">
-              <span>Manik</span>
+          <div className="pills mono">
+            <span className="pill">Ex-PwC Advisory</span>
+            <span className="pill">MBA · IIM Lucknow</span>
+            <span className="pill">AI systems</span>
+          </div>
+          <h1 aria-label="Manik Bodamwad">
+            <span className="word">
+              <Letters text="Manik" />
             </span>
-            <span className="line">
-              <span>
-                <em>Bodamwad</em>
-              </span>
+            <span className="word">
+              <Letters text="Bodamwad" start={5} />
             </span>
           </h1>
           <p className="pitch">
@@ -421,24 +547,18 @@ export default function App() {
               Let’s talk ↗
             </a>
           </div>
-          <div className="scroll-cue mono">scroll · the network follows</div>
+          <Badge />
         </header>
 
-        <div className="ticker" aria-hidden="true">
-          <div className="ticker-track mono">
-            {[...ticker, ...ticker, ...ticker].map((t, i) => (
-              <span key={i}>{t} <b>/</b> </span>
-            ))}
-          </div>
-        </div>
+        <Ticker />
 
-        <section className="stats" data-reveal>
+        <section className="stats blk blk-cream" data-reveal>
           {stats.map((s) => (
             <Stat key={s.label} item={s} />
           ))}
         </section>
 
-        <section id="experience" className="sec">
+        <section id="experience" className="sec blk blk-sand">
           <h2 data-reveal>
             <span className="idx mono">01</span> Where I’ve <em>worked</em>
           </h2>
@@ -458,7 +578,7 @@ export default function App() {
           </ol>
         </section>
 
-        <section id="cases" className="sec">
+        <section id="cases" className="sec blk blk-deep">
           <h2 data-reveal>
             <span className="idx mono">02</span> Enterprise <em>case studies</em>
           </h2>
@@ -473,7 +593,7 @@ export default function App() {
           </div>
         </section>
 
-        <section id="libraries" className="sec">
+        <section id="libraries" className="sec blk blk-matcha">
           <h2 data-reveal>
             <span className="idx mono">03</span> Libraries on <em>PyPI</em>
           </h2>
@@ -483,7 +603,7 @@ export default function App() {
                 <div className="lib-top">
                   <h3 className="mono">{l.name}</h3>
                   <img
-                    src={`https://img.shields.io/pypi/dm/${l.name}?style=flat-square&label=downloads%2Fmo&labelColor=0c0b09&color=ff4d1c`}
+                    src={`https://img.shields.io/pypi/dm/${l.name}?style=flat-square&label=downloads%2Fmo&labelColor=15260e&color=ff6a1a`}
                     alt={`${l.name} monthly downloads`}
                     height="20"
                     loading="lazy"
@@ -504,7 +624,7 @@ export default function App() {
           </div>
         </section>
 
-        <section id="work" className="sec">
+        <section id="work" className="sec blk blk-orange">
           <h2 data-reveal>
             <span className="idx mono">04</span> Live <em>work</em>
           </h2>
@@ -529,7 +649,7 @@ export default function App() {
           </div>
         </section>
 
-        <section className="sec">
+        <section className="sec blk blk-sand">
           <h2 data-reveal>
             <span className="idx mono">05</span> Tools I <em>reach for</em>
           </h2>
@@ -547,7 +667,7 @@ export default function App() {
           </div>
         </section>
 
-        <section id="contact" className="sec contact">
+        <section id="contact" className="sec contact blk blk-deep">
           <h2 data-reveal>
             Building something <em>hard</em>?
           </h2>
@@ -567,8 +687,7 @@ export default function App() {
             </a>
           </div>
           <footer className="foot mono">
-            © {new Date().getFullYear()} Manik Bodamwad · built with React + Three.js · click anywhere
-            in the network
+            © {new Date().getFullYear()} Manik Bodamwad · built with React + Three.js · click anywhere, it reacts
           </footer>
         </section>
       </main>

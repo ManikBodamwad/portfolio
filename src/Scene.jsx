@@ -73,10 +73,11 @@ function buildNetwork() {
   }
 
   const colors = new Float32Array(N * 3)
-  const bone = new THREE.Color('#ece6d8')
-  const signal = new THREE.Color('#ff4d1c')
+  const bone = new THREE.Color('#15260e')
+  const leaf = new THREE.Color('#fbf4de')
+  const signal = new THREE.Color('#ff6a1a')
   for (let i = 0; i < N; i++) {
-    const c = i % 23 === 0 ? signal : bone
+    const c = i % 17 === 0 ? signal : i % 4 === 0 ? leaf : bone
     colors[i * 3] = c.r
     colors[i * 3 + 1] = c.g
     colors[i * 3 + 2] = c.b
@@ -226,21 +227,21 @@ function Network() {
           <bufferAttribute attach="attributes-position" args={[positions, 3]} usage={THREE.DynamicDrawUsage} />
           <bufferAttribute attach="attributes-color" args={[net.colors, 3]} />
         </bufferGeometry>
-        <pointsMaterial size={0.05} sizeAttenuation vertexColors transparent opacity={0.9} depthWrite={false} />
+        <pointsMaterial size={0.062} sizeAttenuation vertexColors transparent opacity={0.95} depthWrite={false} />
       </points>
       <lineSegments ref={linesRef} frustumCulled={false}>
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[linePos, 3]} usage={THREE.DynamicDrawUsage} />
         </bufferGeometry>
-        <lineBasicMaterial color="#ece6d8" transparent opacity={0.13} depthWrite={false} />
+        <lineBasicMaterial color="#15260e" transparent opacity={0.3} depthWrite={false} />
       </lineSegments>
       <mesh ref={probeRef}>
         <sphereGeometry args={[0.075, 16, 16]} />
-        <meshBasicMaterial color="#ff4d1c" />
+        <meshBasicMaterial color="#ff6a1a" />
       </mesh>
       <mesh ref={haloRef}>
         <sphereGeometry args={[0.2, 16, 16]} />
-        <meshBasicMaterial color="#ff4d1c" transparent opacity={0.18} depthWrite={false} />
+        <meshBasicMaterial color="#ff6a1a" transparent opacity={0.4} depthWrite={false} />
       </mesh>
     </group>
   )
