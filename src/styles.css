@@ -248,3 +248,13 @@ section[id] { scroll-margin-top: 20px; }
   [data-reveal] { opacity: 1; transform: none; }
   .hero h1 .ch { opacity: 1; transform: none; }
 }
+
+/* cursor trail */
+.trail { position: fixed; top: 0; left: 0; z-index: 998; pointer-events: none; border-radius: 50%; border: 2px solid var(--ink); will-change: transform; }
+@media (pointer: coarse) { .trail { display: none; } }
+
+/* hero spotlight: an orange dotted layer revealed in a circle around the cursor */
+.hero { --sr: 0px; --sx: 50%; --sy: 50%; }
+.hero::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background-color: var(--orange); background-image: radial-gradient(var(--ink) 1.6px, transparent 1.8px); background-size: 16px 16px; -webkit-mask-image: radial-gradient(circle at var(--sx) var(--sy), #000 calc(var(--sr) - 1px), transparent var(--sr)); mask-image: radial-gradient(circle at var(--sx) var(--sy), #000 calc(var(--sr) - 1px), transparent var(--sr)); }
+.hero > * { position: relative; z-index: 1; }
+.hero > .badge { position: absolute; }

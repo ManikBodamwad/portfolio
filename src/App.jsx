@@ -464,6 +464,112 @@ function useFx() {
   }, [])
 }
 
+/* Cursor effects: squishy blob trail, magnetic buttons, hero spotlight.
+   One rAF loop; desktop pointers only; skipped for reduced motion. */
+const MAGNETIC = '.btn, .nav a, .badge, .chip, .case-toggle, .pill, .lib-links a'
+
+function useCursorFx() {
+  useEffect(() => {
+    if (bus.reduced || !matchMedia('(pointer: fine)').matches) return
+    const COLORS = ['#ff6a1a', '#fbf4de', '#1e3a14', '#c9de7e']
+    const N = 12
+    const blobs = Array.from({ length: N }, (_, i) => {
+      const el = document.createElement('span')
+      const size = 24 - i * 1.5
+      el.className = 'trail'
+      el.style.width = el.style.height = size + 'px'
+      el.style.marginLeft = el.style.marginTop = -size / 2 + 'px'
+      el.style.background = COLORS[i % COLORS.length]
+      el.style.opacity = String(1 - i / (N + 2))
+      document.body.appendChild(el)
+      return { el, x: -100, y: -100, px: -100, py: -100 }
+    })
+    const mouse = { x: -100, y: -100, seen: false }
+    const mags = new Map()
+    let spotR = 0
+    let spotTarget = 0
+    let raf = 0
+
+    const onMove = (e) => {
+      mouse.x = e.clientX
+      mouse.y = e.clientY
+      if (!mouse.seen) {
+        mouse.seen = true
+        blobs.forEach((b) => ((b.x = b.px = e.clientX), (b.y = b.py = e.clientY)))
+      }
+      const hero = document.querySelector('.hero')
+      if (hero) {
+        const r = hero.getBoundingClientRect()
+        const inside = e.clientY >= r.top && e.clientY <= r.bottom
+        hero.style.setProperty('--sx', e.clientX - r.left + 'px')
+        hero.style.setProperty('--sy', e.clientY - r.top + 'px')
+        const big = !!e.target.closest?.('h1, .btn, .badge')
+        spotTarget = inside && !document.querySelector('.boot-wrap') ? (big ? 190 : 120) : 0
+      }
+    }
+    const onLeave = () => (spotTarget = 0)
+
+    const loop = () => {
+      // trail: each blob chases the one before it; stretch along velocity
+      let tx = mouse.x
+      let ty = mouse.y
+      blobs.forEach((b, i) => {
+        b.px = b.x
+        b.py = b.y
+        b.x += (tx - b.x) * (i === 0 ? 0.42 : 0.38)
+        b.y += (ty - b.y) * (i === 0 ? 0.42 : 0.38)
+        const vx = b.x - b.px
+        const vy = b.y - b.py
+        const sp = Math.hypot(vx, vy)
+        const stretch = 1 + Math.min(sp * 0.06, 0.9)
+        const ang = Math.atan2(vy, vx)
+        b.el.style.transform = `translate3d(${b.x}px,${b.y}px,0) rotate(${ang}rad) scale(${stretch},${1 / Math.sqrt(stretch)})`
+        tx = b.x
+        ty = b.y
+      })
+
+      // magnetic pull within 90px of an element's centre
+      document.querySelectorAll(MAGNETIC).forEach((el) => {
+        const r = el.getBoundingClientRect()
+        if (r.bottom < 0 || r.top > innerHeight) return
+        let m = mags.get(el)
+        if (!m) mags.set(el, (m = { x: 0, y: 0 }))
+        const cx = r.left + r.width / 2 - m.x
+        const cy = r.top + r.height / 2 - m.y
+        const dx = mouse.x - cx
+        const dy = mouse.y - cy
+        const d = Math.hypot(dx, dy)
+        const reach = 90 + Math.max(r.width, r.height) / 2
+        const tgtX = d < reach ? dx * 0.28 : 0
+        const tgtY = d < reach ? dy * 0.28 : 0
+        m.x += (tgtX - m.x) * 0.18
+        m.y += (tgtY - m.y) * 0.18
+        if (Math.abs(m.x) < 0.05 && Math.abs(m.y) < 0.05 && !tgtX && !tgtY) {
+          if (el.style.translate) el.style.translate = ''
+        } else {
+          el.style.translate = `${m.x.toFixed(2)}px ${m.y.toFixed(2)}px`
+        }
+      })
+
+      // hero spotlight radius eases toward its target
+      spotR += (spotTarget - spotR) * 0.14
+      const hero = document.querySelector('.hero')
+      if (hero) hero.style.setProperty('--sr', spotR.toFixed(1) + 'px')
+      raf = requestAnimationFrame(loop)
+    }
+
+    addEventListener('pointermove', onMove)
+    document.documentElement.addEventListener('pointerleave', onLeave)
+    raf = requestAnimationFrame(loop)
+    return () => {
+      cancelAnimationFrame(raf)
+      removeEventListener('pointermove', onMove)
+      document.documentElement.removeEventListener('pointerleave', onLeave)
+      blobs.forEach((b) => b.el.remove())
+    }
+  }, [])
+}
+
 /* -------------------------------------------------------------------- app */
 
 export default function App() {
@@ -483,6 +589,7 @@ export default function App() {
 
   useReveal()
   useFx()
+  useCursorFx()
 
   useEffect(() => {
     document.body.style.overflow = entered ? '' : 'hidden'
