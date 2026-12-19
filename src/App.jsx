@@ -260,12 +260,22 @@ function Cursor() {
 function Case({ item }) {
   const [open, setOpen] = useState(false)
   return (
-    <article className={`case ${open ? 'open' : ''}`} data-reveal>
+    <article className="case" data-open={open} data-reveal>
       <div className="mono kicker">{item.kicker}</div>
       <h3>{item.title}</h3>
       <p className="case-ctx">{item.context}</p>
       <div className="case-more" aria-hidden={!open}>
         <div>
+          <div className="mono case-h">How it flows</div>
+          <ol className="flow">
+            {item.flow.map((n, i) => (
+              <li className={`node ${n.k || ''}`} style={{ '--n': i }} key={n.t}>
+                <span className="node-n mono">{String(i + 1).padStart(2, '0')}</span>
+                <span className="node-t">{n.t}</span>
+                {n.note && <span className="node-note mono">↳ {n.note}</span>}
+              </li>
+            ))}
+          </ol>
           <div className="mono case-h">What I built</div>
           <ul>
             {item.built.map((b) => (
@@ -464,7 +474,205 @@ function useFx() {
   }, [])
 }
 
-/* Cursor effects: squishy blob trail, magnetic buttons, hero spotlight.
+/* Name built from particles: they swirl in on entry, scatter from the cursor and
+   from clicks, then spring back. The h1 stays in the DOM (hidden) for a11y/SEO. */
+function NameParticles() {
+  const ref = useRef(null)
+  useEffect(() => {
+    const canvas = ref.current
+    const hero = canvas?.parentElement
+    const ctx = canvas?.getContext('2d')
+    if (!ctx || !hero) return
+    const COLS = ['#15260e', '#1e3a14', '#ff6a1a']
+    let P = null
+    let W = 0
+    let H = 0
+    let dpr = 1
+    let raf = 0
+    let visible = true
+    let builtOnce = false
+    const mouse = { x: -9999, y: -9999 }
+
+    const build = () => {
+      const h1 = hero.querySelector('h1')
+      const words = [...h1.querySelectorAll('.word')]
+      const hr = hero.getBoundingClientRect()
+      dpr = Math.min(devicePixelRatio || 1, 2)
+      W = Math.ceil(hr.width)
+      H = Math.ceil(hr.height)
+      canvas.width = W * dpr
+      canvas.height = H * dpr
+      const off = document.createElement('canvas')
+      off.width = W
+      off.height = H
+      const o = off.getContext('2d', { willReadFrequently: true })
+      const cs = getComputedStyle(h1)
+      const fs = parseFloat(cs.fontSize)
+      o.fillStyle = '#000'
+      o.textBaseline = 'alphabetic'
+      words.forEach((w, i) => {
+        const r = w.getBoundingClientRect()
+        o.font = `${i === 1 ? 'italic ' : ''}400 ${fs}px ${cs.fontFamily}`
+        if ('letterSpacing' in o) o.letterSpacing = cs.letterSpacing
+        const text = w.textContent
+        const m = o.measureText(text)
+        const A = m.fontBoundingBoxAscent ?? fs * 0.9
+        const D = m.fontBoundingBoxDescent ?? fs * 0.25
+        o.fillText(text, r.left - hr.left, r.top - hr.top + (r.height - (A + D)) / 2 + A + fs * 0.09)
+      })
+      const data = o.getImageData(0, 0, W, H).data
+      let step = Math.max(2, Math.round(fs / 90))
+      let pts
+      for (;;) {
+        pts = [[], [], []]
+        for (let y = 0; y < H; y += step) {
+          for (let x = 0; x < W; x += step) {
+            if (data[(y * W + x) * 4 + 3] > 120) {
+              const wi = y > (words[1].getBoundingClientRect().top - hr.top) ? 1 : 0
+              const r = Math.random()
+              const c = r < (wi ? 0.14 : 0.07) ? 2 : wi ? 1 : 0
+              pts[c].push(x + (Math.random() - 0.5) * step * 0.6, y + (Math.random() - 0.5) * step * 0.6)
+            }
+          }
+        }
+        if ((pts[0].length + pts[1].length + pts[2].length) / 2 < 36000) break
+        step++
+      }
+      const flat = [...pts[0], ...pts[1], ...pts[2]]
+      const n = flat.length / 2
+      const bounds = [pts[0].length / 2, (pts[0].length + pts[1].length) / 2, n]
+      const q = {
+        n,
+        bounds,
+        x: new Float32Array(n),
+        y: new Float32Array(n),
+        vx: new Float32Array(n),
+        vy: new Float32Array(n),
+        tx: new Float32Array(n),
+        ty: new Float32Array(n),
+        ang: new Float32Array(n),
+        rad: new Float32Array(n),
+        ph: new Float32Array(n),
+        live: new Uint8Array(n),
+        size: step * 1.0 + 0.4,
+      }
+      const R = Math.max(W, H) * 0.7
+      for (let i = 0; i < n; i++) {
+        q.tx[i] = flat[i * 2]
+        q.ty[i] = flat[i * 2 + 1]
+        q.ang[i] = Math.random() * Math.PI * 2
+        q.rad[i] = (0.35 + Math.random() * 0.75) * R
+        q.ph[i] = Math.random()
+        if (builtOnce || bus.reduced) {
+          q.x[i] = q.tx[i]
+          q.y[i] = q.ty[i]
+          q.live[i] = 1
+        }
+      }
+      P = q
+      builtOnce = true
+      hero.classList.add('has-particles')
+    }
+
+    const frame = (now) => {
+      raf = requestAnimationFrame(frame)
+      if (!P || !visible) return
+      const t0 = bus.enteredAt
+      const { n, x, y, vx, vy, tx, ty, ang, rad, ph, live } = P
+      for (let i = 0; i < n; i++) {
+        if (!live[i]) {
+          const u = t0 === null ? 0 : Math.min(1, Math.max(0, (now - t0 - 250 - ph[i] * 900) / 1500))
+          const e = 1 - Math.pow(1 - u, 3)
+          const a = ang[i] + (1 - e) * 5.5
+          const r = rad[i] * (1 - e)
+          x[i] = tx[i] + Math.cos(a) * r
+          y[i] = ty[i] + Math.sin(a) * r
+          if (u >= 1) {
+            live[i] = 1
+            x[i] = tx[i]
+            y[i] = ty[i]
+          }
+          continue
+        }
+        let ax = (tx[i] - x[i]) * 0.055
+        let ay = (ty[i] - y[i]) * 0.055
+        const dx = x[i] - mouse.x
+        const dy = y[i] - mouse.y
+        const d2 = dx * dx + dy * dy
+        if (d2 < 12100) {
+          const d = Math.sqrt(d2) || 1
+          const f = (1 - d / 110) * (1 - d / 110) * 7
+          ax += (dx / d) * f
+          ay += (dy / d) * f
+        }
+        vx[i] = (vx[i] + ax) * 0.86
+        vy[i] = (vy[i] + ay) * 0.86
+        x[i] += vx[i]
+        y[i] += vy[i]
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ctx.clearRect(0, 0, W, H)
+      const s = P.size
+      let from = 0
+      for (let c = 0; c < 3; c++) {
+        ctx.fillStyle = COLS[c]
+        ctx.beginPath()
+        for (let i = from; i < P.bounds[c]; i++) ctx.rect(x[i] - s / 2, y[i] - s / 2, s, s)
+        ctx.fill()
+        from = P.bounds[c]
+      }
+    }
+
+    const onMove = (e) => {
+      if (bus.reduced) return
+      const r = canvas.getBoundingClientRect()
+      mouse.x = e.clientX - r.left
+      mouse.y = e.clientY - r.top
+    }
+    const onDown = (e) => {
+      if (bus.reduced || !P) return
+      const r = canvas.getBoundingClientRect()
+      const cx = e.clientX - r.left
+      const cy = e.clientY - r.top
+      for (let i = 0; i < P.n; i++) {
+        const dx = P.x[i] - cx
+        const dy = P.y[i] - cy
+        const d = Math.hypot(dx, dy)
+        if (d < 260) {
+          const f = (1 - d / 260) * 26
+          P.vx[i] += (dx / (d || 1)) * f
+          P.vy[i] += (dy / (d || 1)) * f
+        }
+      }
+    }
+    let rt = 0
+    const onResize = () => {
+      clearTimeout(rt)
+      rt = setTimeout(build, 200)
+    }
+    const io = new IntersectionObserver(([en]) => (visible = en.isIntersecting))
+    io.observe(hero)
+    document.fonts.ready.then(() => {
+      build()
+      raf = requestAnimationFrame(frame)
+    })
+    addEventListener('pointermove', onMove)
+    addEventListener('pointerdown', onDown)
+    addEventListener('resize', onResize)
+    return () => {
+      cancelAnimationFrame(raf)
+      clearTimeout(rt)
+      io.disconnect()
+      removeEventListener('pointermove', onMove)
+      removeEventListener('pointerdown', onDown)
+      removeEventListener('resize', onResize)
+      hero.classList.remove('has-particles')
+    }
+  }, [])
+  return <canvas className="name-canvas" ref={ref} aria-hidden="true" />
+}
+
+/* Cursor effects: squishy blob trail, magnetic buttons, colour-field parallax.
    One rAF loop; desktop pointers only; skipped for reduced motion. */
 const MAGNETIC = '.btn, .nav a, .badge, .chip, .case-toggle, .pill, .lib-links a'
 
@@ -486,10 +694,8 @@ function useCursorFx() {
     })
     const mouse = { x: -100, y: -100, seen: false }
     const mags = new Map()
-    let spotR = 0
     let ox = 0
     let oy = 0
-    let spotTarget = 0
     let raf = 0
 
     const onMove = (e) => {
@@ -499,17 +705,7 @@ function useCursorFx() {
         mouse.seen = true
         blobs.forEach((b) => ((b.x = b.px = e.clientX), (b.y = b.py = e.clientY)))
       }
-      const hero = document.querySelector('.hero')
-      if (hero) {
-        const r = hero.getBoundingClientRect()
-        const inside = e.clientY >= r.top && e.clientY <= r.bottom
-        hero.style.setProperty('--sx', e.clientX - r.left + 'px')
-        hero.style.setProperty('--sy', e.clientY - r.top + 'px')
-        const big = !!e.target.closest?.('h1, .btn, .badge')
-        spotTarget = inside && !document.querySelector('.boot-wrap') ? (big ? 190 : 120) : 0
-      }
     }
-    const onLeave = () => (spotTarget = 0)
 
     const loop = () => {
       // trail: each blob chases the one before it; stretch along velocity
@@ -553,11 +749,9 @@ function useCursorFx() {
         }
       })
 
-      // hero spotlight radius eases toward its target
-      spotR += (spotTarget - spotR) * 0.14
+      // calm colour field drifts with the pointer
       const hero = document.querySelector('.hero')
       if (hero) {
-        hero.style.setProperty('--sr', spotR.toFixed(1) + 'px')
         ox += ((mouse.x / innerWidth - 0.5) * 2 - ox) * 0.04
         oy += ((mouse.y / innerHeight - 0.5) * 2 - oy) * 0.04
         hero.style.setProperty('--ox', ox.toFixed(3))
@@ -567,12 +761,10 @@ function useCursorFx() {
     }
 
     addEventListener('pointermove', onMove)
-    document.documentElement.addEventListener('pointerleave', onLeave)
     raf = requestAnimationFrame(loop)
     return () => {
       cancelAnimationFrame(raf)
       removeEventListener('pointermove', onMove)
-      document.documentElement.removeEventListener('pointerleave', onLeave)
       blobs.forEach((b) => b.el.remove())
     }
   }, [])
@@ -643,6 +835,7 @@ export default function App() {
             <i className="orb o4" />
             <i className="orb o5" />
           </div>
+          <NameParticles />
           <div className="pills mono">
             <span className="pill">Ex-PwC Advisory</span>
             <span className="pill">MBA · IIM Lucknow</span>

@@ -74,6 +74,15 @@ export const cases = [
       'PostgreSQL with audit logging, ERP sync, and finance notifications',
     ],
     stack: ['AWS Lambda', 'S3', 'PostgreSQL', 'Python', 'OCR', 'LLM extraction'],
+    flow: [
+      { t: 'Cheques, remittances, gateway reports', k: 'in' },
+      { t: 'Upload to S3 triggers Lambda' },
+      { t: 'Split PDFs, OCR, LLM field extraction' },
+      { t: 'Confidence score per field', note: 'Low confidence → human review queue' },
+      { t: 'Rules engine: discounts, partials, duplicates, credit notes' },
+      { t: 'PostgreSQL with audit trail' },
+      { t: 'ERP sync and finance alerts', k: 'out' },
+    ],
     impact: 'In the pilot, reconciliation moved from a manual multi-day cycle to minutes, with people only reviewing exceptions.',
   },
   {
@@ -90,6 +99,14 @@ export const cases = [
       'Acted as the AWS technical lead for the wider team and designed Bedrock Guardrails for an AI forecasting solution',
     ],
     stack: ['Amazon Bedrock', 'Lambda', 'S3', 'SNS / SES', 'ML', 'Guardrails'],
+    flow: [
+      { t: 'Journal entries from the ERP', k: 'in' },
+      { t: 'Adaptive scoring: account, unit, season, user behaviour' },
+      { t: 'Anomaly flagged?', note: 'Normal entries pass through untouched' },
+      { t: 'Bedrock explains why, the risk and what to check', note: 'Guardrails on every response' },
+      { t: 'Dashboard: risk heatmaps and drill-down' },
+      { t: 'Executive reports and SNS / SES alerts', k: 'out' },
+    ],
     impact: 'Designed for roughly 750K journal entries a year, scored in near real time.',
   },
   {
@@ -106,6 +123,14 @@ export const cases = [
       'Teams bot and a React dashboard',
     ],
     stack: ['Azure OpenAI', 'Azure AI Search', 'RAG', 'Teams bot', 'React', 'SAP'],
+    flow: [
+      { t: 'SAP procurement commitments and forecasts', k: 'in' },
+      { t: 'Agent detects a mismatch' },
+      { t: 'Teams bot asks the PO owner to confirm', note: 'Owner confirms or corrects' },
+      { t: 'RAG over contracts: payments, milestones, penalties' },
+      { t: 'Recommends moving under-used capital' },
+      { t: 'React dashboard and sync back to SAP', k: 'out' },
+    ],
     impact: 'Pilot scope: 400–500 contracts and 100+ project forecasts.',
   },
 ]
