@@ -487,6 +487,8 @@ function useCursorFx() {
     const mouse = { x: -100, y: -100, seen: false }
     const mags = new Map()
     let spotR = 0
+    let ox = 0
+    let oy = 0
     let spotTarget = 0
     let raf = 0
 
@@ -554,7 +556,13 @@ function useCursorFx() {
       // hero spotlight radius eases toward its target
       spotR += (spotTarget - spotR) * 0.14
       const hero = document.querySelector('.hero')
-      if (hero) hero.style.setProperty('--sr', spotR.toFixed(1) + 'px')
+      if (hero) {
+        hero.style.setProperty('--sr', spotR.toFixed(1) + 'px')
+        ox += ((mouse.x / innerWidth - 0.5) * 2 - ox) * 0.04
+        oy += ((mouse.y / innerHeight - 0.5) * 2 - oy) * 0.04
+        hero.style.setProperty('--ox', ox.toFixed(3))
+        hero.style.setProperty('--oy', oy.toFixed(3))
+      }
       raf = requestAnimationFrame(loop)
     }
 
@@ -628,6 +636,13 @@ export default function App() {
         </nav>
 
         <header className="hero" id="top">
+          <div className="hero-bg" aria-hidden="true">
+            <i className="orb o1" />
+            <i className="orb o2" />
+            <i className="orb o3" />
+            <i className="orb o4" />
+            <i className="orb o5" />
+          </div>
           <div className="pills mono">
             <span className="pill">Ex-PwC Advisory</span>
             <span className="pill">MBA · IIM Lucknow</span>

@@ -258,3 +258,18 @@ section[id] { scroll-margin-top: 20px; }
 .hero::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background-color: var(--orange); background-image: radial-gradient(var(--ink) 1.6px, transparent 1.8px); background-size: 16px 16px; -webkit-mask-image: radial-gradient(circle at var(--sx) var(--sy), #000 calc(var(--sr) - 1px), transparent var(--sr)); mask-image: radial-gradient(circle at var(--sx) var(--sy), #000 calc(var(--sr) - 1px), transparent var(--sr)); }
 .hero > * { position: relative; z-index: 1; }
 .hero > .badge { position: absolute; }
+
+/* calm animated colour field behind the hero name */
+.hero { --ox: 0; --oy: 0; }
+.hero > .hero-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.orb { position: absolute; display: block; border-radius: 50%; will-change: transform; translate: calc(var(--ox) * var(--k, 40) * 1px) calc(var(--oy) * var(--k, 40) * 1px); }
+.o1 { --k: 70; left: -10%; top: -8%; width: 62vmax; height: 62vmax; background: radial-gradient(circle, rgba(201, 222, 126, 0.95) 0%, rgba(201, 222, 126, 0) 62%); animation: drift1 22s ease-in-out infinite alternate; }
+.o2 { --k: -90; right: -14%; top: 6%; width: 54vmax; height: 54vmax; background: radial-gradient(circle, rgba(251, 244, 222, 0.85) 0%, rgba(251, 244, 222, 0) 62%); animation: drift2 26s ease-in-out infinite alternate; }
+.o3 { --k: 120; right: 8%; bottom: -22%; width: 48vmax; height: 48vmax; background: radial-gradient(circle, rgba(255, 150, 70, 0.55) 0%, rgba(255, 150, 70, 0) 62%); animation: drift3 19s ease-in-out infinite alternate; }
+.o4 { --k: -50; left: 18%; bottom: -26%; width: 50vmax; height: 50vmax; background: radial-gradient(circle, rgba(120, 160, 40, 0.5) 0%, rgba(120, 160, 40, 0) 62%); animation: drift4 30s ease-in-out infinite alternate; }
+.o5 { --k: 150; left: 38%; top: 14%; width: 30vmax; height: 30vmax; background: radial-gradient(circle, rgba(255, 106, 26, 0.38) 0%, rgba(255, 106, 26, 0) 65%); animation: drift5 16s ease-in-out infinite alternate; }
+@keyframes drift1 { to { transform: translate(14vw, 10vh) scale(1.18); } }
+@keyframes drift2 { to { transform: translate(-16vw, 14vh) scale(0.88); } }
+@keyframes drift3 { to { transform: translate(-12vw, -12vh) scale(1.25); } }
+@keyframes drift4 { to { transform: translate(18vw, -10vh) scale(1.1); } }
+@keyframes drift5 { to { transform: translate(-10vw, 16vh) scale(1.3); } }
