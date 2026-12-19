@@ -31,7 +31,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 body {
-  background: var(--matcha);
+  background: var(--sand);
   color: var(--fg);
   font-family: var(--sans);
   font-weight: 400;
@@ -70,7 +70,7 @@ section[id] { scroll-margin-top: 20px; }
 /* ------------------------------------------------------------------ boot */
 .boot-wrap { position: fixed; inset: 0; z-index: 500; transition: clip-path 0.9s var(--ease); clip-path: circle(150% at 50% 50%); }
 .boot-wrap.leaving { clip-path: circle(0% at 50% 50%); pointer-events: none; }
-.boot { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(143, 179, 57, 0.82); color: var(--ink); }
+.boot { position: absolute; inset: 0; display: grid; place-items: center; background: var(--sand); color: var(--ink); }
 .boot-grid { position: absolute; inset: 0; opacity: 0.35; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 25% 33.34%; background-position: center; }
 .boot-top { position: absolute; top: 22px; left: var(--gutter); right: var(--gutter); display: flex; justify-content: space-between; z-index: 1; }
 .boot-center { position: relative; z-index: 1; display: grid; place-items: center; gap: 18px; }
@@ -86,7 +86,7 @@ section[id] { scroll-margin-top: 20px; }
 @keyframes ping { 0% { transform: scale(0.85); opacity: 0.6; } 100% { transform: scale(1.35); opacity: 0; } }
 .boot-hint { color: var(--ink); }
 .boot-count { position: absolute; left: var(--gutter); bottom: 14px; z-index: 1; font-family: var(--serif); font-size: clamp(64px, 14vw, 150px); line-height: 1; }
-.boot-count small { font-size: 0.3em; color: var(--cream); margin-left: 4px; }
+.boot-count small { font-size: 0.3em; color: var(--orange); margin-left: 4px; }
 .boot-skip { position: absolute; right: var(--gutter); bottom: 28px; z-index: 2; border-bottom: 2px solid var(--ink); padding-bottom: 2px; }
 
 /* ------------------------------------------------------------------ site */
@@ -115,9 +115,9 @@ section[id] { scroll-margin-top: 20px; }
 .hero h1 .ch { display: inline-block; transform: translateY(115%) rotate(8deg); opacity: 0; transition: transform 0.9s var(--spring), opacity 0.4s; transition-delay: calc(var(--i) * 55ms + 150ms); will-change: transform; }
 .site.live .hero h1 .ch { transform: none; opacity: 1; }
 .site.live .hero h1 .ch:hover { transform: translateY(-0.1em) rotate(-4deg); transition: transform 0.25s var(--spring); transition-delay: 0s; }
-.hero h1 .word:nth-child(2) { color: var(--cream); font-style: italic; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; text-shadow: 6px 6px 0 var(--ink); }
+.hero h1 .word:nth-child(2) { color: var(--orange); font-style: italic; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; text-shadow: 6px 6px 0 var(--ink); }
 .pitch { max-width: 640px; margin-top: 34px; font-size: clamp(18px, 1.8vw, 24px); font-weight: 500; color: var(--ink); }
-.pitch em { font-size: 1.15em; color: var(--ink); background: var(--cream); padding: 0 0.22em; border-radius: 6px; }
+.pitch em { font-size: 1.15em; color: var(--ink); background: var(--matcha-light); padding: 0 0.22em; border-radius: 6px; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
 .btn { display: inline-block; padding: 15px 24px; border: 2px solid var(--ink); border-radius: 999px; font-family: var(--mono); font-weight: 600; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; background: var(--cream); color: var(--ink); box-shadow: 4px 4px 0 var(--ink); transition: transform 0.25s var(--spring), box-shadow 0.25s, background 0.2s; }
 .btn:hover { transform: translate(-2px, -3px); box-shadow: 7px 7px 0 var(--ink); }
@@ -285,9 +285,9 @@ section[id] { scroll-margin-top: 20px; }
 @media (pointer: coarse) { .spark { display: none; } }
 @media (prefers-reduced-motion: reduce) { .spark { display: none; } }
 
-/* hero: richer matcha gradient + star-field canvas behind the particle name */
+/* hero: warm beige with soft matcha light, plus the star-field canvas */
 .hero { background:
-  radial-gradient(55% 55% at 82% 14%, rgba(224, 242, 150, 0.75), transparent 70%),
-  radial-gradient(60% 60% at 6% 96%, rgba(38, 84, 28, 0.42), transparent 72%),
-  radial-gradient(40% 40% at 55% 55%, rgba(185, 215, 90, 0.35), transparent 70%); }
+  radial-gradient(50% 55% at 86% 12%, rgba(201, 222, 126, 0.85), transparent 72%),
+  radial-gradient(55% 55% at 4% 100%, rgba(143, 179, 57, 0.4), transparent 70%),
+  linear-gradient(180deg, #f6e9c6 0%, var(--sand) 100%); }
 .hero > .sky-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }

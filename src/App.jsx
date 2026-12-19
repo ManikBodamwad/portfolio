@@ -482,7 +482,7 @@ function Sky() {
     const hero = canvas?.parentElement
     const ctx = canvas?.getContext('2d')
     if (!ctx || !hero) return
-    const COLS = ['#fbf4de', '#fbf4de', '#fff3a8', '#ffd23f', '#1e3a14', '#ffffff']
+    const COLS = ['#ff6a1a', '#8fb339', '#ffb020', '#1e3a14', '#8fb339', '#ff6a1a']
     let W = 0
     let H = 0
     let dpr = 1
@@ -600,7 +600,7 @@ function NameParticles() {
     const hero = canvas?.parentElement
     const ctx = canvas?.getContext('2d')
     if (!ctx || !hero) return
-    const COLS = ['#15260e', '#fbf4de']
+    const COLS = ['#15260e', '#ff6a1a']
     let P = null
     let W = 0
     let H = 0
@@ -731,7 +731,7 @@ function NameParticles() {
       let from = 0
       for (let c = 0; c < 2; c++) {
         if (c === 1) {
-          // dark outline under the cream surname so it reads on the matcha
+          // dark outline under the orange surname
           ctx.fillStyle = COLS[0]
           ctx.beginPath()
           const o = s + 2.8
