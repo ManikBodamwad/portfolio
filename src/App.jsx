@@ -483,7 +483,7 @@ function NameParticles() {
     const hero = canvas?.parentElement
     const ctx = canvas?.getContext('2d')
     if (!ctx || !hero) return
-    const COLS = ['#15260e', '#1e3a14', '#ff6a1a']
+    const COLS = ['#15260e', '#fbf4de']
     let P = null
     let W = 0
     let H = 0
@@ -524,23 +524,21 @@ function NameParticles() {
       let step = Math.max(2, Math.round(fs / 90))
       let pts
       for (;;) {
-        pts = [[], [], []]
+        pts = [[], []]
         for (let y = 0; y < H; y += step) {
           for (let x = 0; x < W; x += step) {
             if (data[(y * W + x) * 4 + 3] > 120) {
               const wi = y > (words[1].getBoundingClientRect().top - hr.top) ? 1 : 0
-              const r = Math.random()
-              const c = r < (wi ? 0.14 : 0.07) ? 2 : wi ? 1 : 0
-              pts[c].push(x + (Math.random() - 0.5) * step * 0.6, y + (Math.random() - 0.5) * step * 0.6)
+              pts[wi].push(x + (Math.random() - 0.5) * step * 0.6, y + (Math.random() - 0.5) * step * 0.6)
             }
           }
         }
-        if ((pts[0].length + pts[1].length + pts[2].length) / 2 < 36000) break
+        if ((pts[0].length + pts[1].length) / 2 < 36000) break
         step++
       }
-      const flat = [...pts[0], ...pts[1], ...pts[2]]
+      const flat = [...pts[0], ...pts[1]]
       const n = flat.length / 2
-      const bounds = [pts[0].length / 2, (pts[0].length + pts[1].length) / 2, n]
+      const bounds = [pts[0].length / 2, n]
       const q = {
         n,
         bounds,
@@ -614,7 +612,15 @@ function NameParticles() {
       ctx.clearRect(0, 0, W, H)
       const s = P.size
       let from = 0
-      for (let c = 0; c < 3; c++) {
+      for (let c = 0; c < 2; c++) {
+        if (c === 1) {
+          // dark outline under the cream surname so it reads on the matcha
+          ctx.fillStyle = COLS[0]
+          ctx.beginPath()
+          const o = s + 2.8
+          for (let i = from; i < P.bounds[c]; i++) ctx.rect(x[i] - o / 2, y[i] - o / 2, o, o)
+          ctx.fill()
+        }
         ctx.fillStyle = COLS[c]
         ctx.beginPath()
         for (let i = from; i < P.bounds[c]; i++) ctx.rect(x[i] - s / 2, y[i] - s / 2, s, s)
@@ -698,9 +704,23 @@ function useCursorFx() {
     let oy = 0
     let raf = 0
 
+    const SPARK = ['#ff6a1a', '#1e3a14', '#fbf4de', '#ffd23f', '#c9de7e']
+    let lastSpark = { x: -999, y: -999 }
+    const spawnSpark = (x, y) => {
+      const el = document.createElement('i')
+      el.className = 'spark'
+      const sz = 9 + Math.random() * 15
+      el.style.cssText = `left:${x + (Math.random() - 0.5) * 16}px;top:${y + (Math.random() - 0.5) * 16}px;width:${sz}px;height:${sz}px;background:${SPARK[(Math.random() * SPARK.length) | 0]};--r:${(Math.random() * 180 - 90) | 0}deg;--dy:${(8 + Math.random() * 26) | 0}px`
+      document.body.appendChild(el)
+      setTimeout(() => el.remove(), 1000)
+    }
     const onMove = (e) => {
       mouse.x = e.clientX
       mouse.y = e.clientY
+      if (Math.hypot(e.clientX - lastSpark.x, e.clientY - lastSpark.y) > 30 && !e.target.closest?.('.boot-wrap')) {
+        lastSpark = { x: e.clientX, y: e.clientY }
+        spawnSpark(e.clientX, e.clientY)
+      }
       if (!mouse.seen) {
         mouse.seen = true
         blobs.forEach((b) => ((b.x = b.px = e.clientX), (b.y = b.py = e.clientY)))
