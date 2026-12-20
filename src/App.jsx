@@ -963,6 +963,16 @@ export default function App() {
 
         <header className="hero" id="top">
           <Sky />
+          <figure className="me" data-hover>
+            <img
+              src="/manik.jpg"
+              width="640"
+              height="800"
+              alt="Manik Bodamwad standing on a hilltop at sunset"
+              fetchPriority="high"
+            />
+            <figcaption className="mono">hi, that’s me</figcaption>
+          </figure>
           <div className="pills mono">
             <span className="pill">MBA · IIM Lucknow</span>
             <span className="pill">Ex-PwC Advisory</span>

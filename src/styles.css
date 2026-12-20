@@ -313,3 +313,15 @@ section[id] { scroll-margin-top: 20px; }
 .btn.solid, .nav .cta-pill, .pill:nth-child(1), .ticker, .hl, .chip.cert, .node.out, .case-toggle:hover, .chip:hover { color: var(--on-orange); }
 .blk-deep .btn.solid { color: var(--on-orange); }
 @media (pointer: coarse) { .hint-fine { display: none; } }
+
+/* photo sticker in the hero */
+.me { position: absolute; z-index: 2; top: 15vh; right: clamp(24px, 7vw, 120px); width: clamp(150px, 15vw, 230px); margin: 0; padding: 8px 8px 0; background: var(--cream); border: 2px solid var(--ink); border-radius: 18px; box-shadow: 7px 7px 0 var(--ink); transform: rotate(4deg) translateY(40px); opacity: 0; transition: transform 0.7s var(--spring) 1s, opacity 0.5s 1s, box-shadow 0.3s; }
+.site.live .me { opacity: 1; transform: rotate(4deg); }
+.site.live .me:hover { transform: rotate(-1.5deg) scale(1.05); box-shadow: 10px 10px 0 var(--orange); transition-delay: 0s; }
+.me img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 11px; }
+.me figcaption { padding: 8px 4px 9px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); text-align: center; }
+@media (max-width: 900px) {
+  .me { position: relative; top: auto; right: auto; align-self: flex-end; width: 118px; margin: -8vh 4px 12px 0; padding: 5px 5px 0; border-radius: 14px; box-shadow: 4px 4px 0 var(--ink); }
+  .me figcaption { font-size: 9px; padding: 5px 2px 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .me { transition: none; } }
