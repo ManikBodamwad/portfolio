@@ -140,6 +140,7 @@ export const certifications = ['DP-900', 'DP-203', 'DP-600', 'AZ-900']
 export const libraries = [
   {
     name: 'llm-cost-track',
+    downloads: '3,500+',
     pypi: 'https://pypi.org/project/llm-cost-track/',
     repo: 'https://github.com/ManikBodamwad/LLMTracker',
     blurb:
@@ -147,6 +148,7 @@ export const libraries = [
   },
   {
     name: 'rag-eval-gate',
+    downloads: '2,500+',
     pypi: 'https://pypi.org/project/rag-eval-gate/',
     repo: 'https://github.com/ManikBodamwad/RAG-EVAL',
     blurb:
@@ -154,6 +156,7 @@ export const libraries = [
   },
   {
     name: 'agentic-sre-gateway',
+    downloads: '2,000+',
     pypi: 'https://pypi.org/project/agentic-sre-gateway/',
     repo: 'https://github.com/ManikBodamwad/LLM-Latency-Cost-Router',
     blurb:

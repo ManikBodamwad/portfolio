@@ -1035,12 +1035,7 @@ export default function App() {
               <article className="lib" key={l.name} data-reveal>
                 <div className="lib-top">
                   <h3 className="mono">{l.name}</h3>
-                  <img
-                    src={`https://img.shields.io/pypi/dm/${l.name}?style=flat-square&label=downloads%2Fmo&labelColor=15260e&color=ff6a1a`}
-                    alt={`${l.name} monthly downloads`}
-                    height="20"
-                    loading="lazy"
-                  />
+                  <span className="lib-dl mono">{l.downloads} downloads</span>
                 </div>
                 <p>{l.blurb}</p>
                 <code className="mono install">pip install {l.name}</code>
