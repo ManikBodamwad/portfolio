@@ -41,7 +41,12 @@ export const experience = [
     org: 'PwC Advisory',
     role: 'Associate · AI-native financial transformation',
     when: 'Sep 2024 – May 2026 · Hyderabad',
-    body: 'Technical lead on a 10-week, 14-use-case AI finance transformation for a Fortune 500 client. Owned solution design and delivery across AWS and Azure: serverless architectures, document AI, RAG, anomaly detection and agentic workflows.',
+    body: 'Led the technical side of a 14-use-case AI transformation for a Fortune 500 finance team: scoped, designed and delivered in 10 weeks.',
+    points: [
+      { k: 'Architecture', v: 'Serverless document AI, RAG and anomaly detection on AWS and Azure' },
+      { k: 'Advisory', v: 'AI strategy and governance guardrails, taken through client architecture reviews as PwC’s technical representative' },
+      { k: 'Leadership', v: 'Technical point of contact, mentoring a team of 10+ consultants' },
+    ],
     highlight: 'Guardrails I designed shipped in a solution showcased at AWS re:Invent',
   },
   {

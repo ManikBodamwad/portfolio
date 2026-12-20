@@ -1045,6 +1045,16 @@ export default function App() {
                     {x.org} <span>— {x.role}</span>
                   </h3>
                   <p>{x.body}</p>
+                  {x.points && (
+                    <ul className="points">
+                      {x.points.map((p) => (
+                        <li key={p.k}>
+                          <span className="mono">{p.k}</span>
+                          {p.v}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   {x.highlight && <div className="hl mono">★ {x.highlight}</div>}
                 </div>
               </li>

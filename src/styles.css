@@ -328,3 +328,8 @@ section[id] { scroll-margin-top: 20px; }
 
 .btn.ghost { background: transparent; box-shadow: none; border-style: dashed; }
 .btn.ghost:hover { background: var(--cream); border-style: solid; }
+
+.timeline .points { list-style: none; margin-top: 18px; max-width: 700px; display: grid; gap: 10px; }
+.timeline .points li { display: grid; grid-template-columns: 110px 1fr; gap: 14px; padding: 0 0 0 14px; border: 0; border-left: 3px solid var(--orange); font-size: 17px; line-height: 1.4; color: var(--fg); }
+.timeline .points li .mono { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange-ink); padding-top: 4px; }
+@media (max-width: 640px) { .timeline .points li { grid-template-columns: 1fr; gap: 2px; } }
