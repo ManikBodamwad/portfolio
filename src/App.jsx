@@ -1156,9 +1156,6 @@ export default function App() {
               PyPI ↗
             </a>
           </div>
-          <p className="mail-line mono" data-reveal>
-            or write to <EmailLink>{links.email}</EmailLink>
-          </p>
           <footer className="foot mono">
             © {new Date().getFullYear()} Manik Bodamwad · built with React + canvas<span className="hint-fine"> · move your mouse, click anywhere</span>
           </footer>

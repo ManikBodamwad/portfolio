@@ -326,8 +326,5 @@ section[id] { scroll-margin-top: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .me { transition: none; } }
 
-.mail-line { margin-top: 34px; font-size: 15px; color: var(--dim); }
-.mail-line a { text-transform: none; letter-spacing: 0.02em; color: var(--fg); font-weight: 700; border-bottom: 2px solid var(--em); padding-bottom: 1px; word-break: break-all; }
-.mail-line a:hover { color: var(--em); }
 .btn.ghost { background: transparent; box-shadow: none; border-style: dashed; }
 .btn.ghost:hover { background: var(--cream); border-style: solid; }
