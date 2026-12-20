@@ -236,7 +236,7 @@ function Stat({ item }) {
 function Cursor() {
   const ref = useRef(null)
   useEffect(() => {
-    if (window.matchMedia('(pointer: coarse)').matches) return
+    if (!window.matchMedia('(any-pointer: fine)').matches) return
     let x = 0
     let y = 0
     let cx = 0
@@ -830,7 +830,7 @@ const MAGNETIC = '.btn, .nav a, .badge, .chip, .case-toggle, .pill, .lib-links a
 
 function useCursorFx() {
   useEffect(() => {
-    if (bus.reduced || !matchMedia('(pointer: fine)').matches) return
+    if (bus.reduced || !matchMedia('(any-pointer: fine)').matches) return
     const COLORS = ['#e8672a', '#D4DE95', '#3D4127', '#D4DE95']
     const N = 12
     const blobs = Array.from({ length: N }, (_, i) => {

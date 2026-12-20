@@ -48,13 +48,13 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; color: var
 ::selection { background: var(--matcha); color: var(--cream); }
 section[id] { scroll-margin-top: 20px; }
 
-@media (pointer: fine) { body, a, button { cursor: none; } }
+@media (pointer: fine) and (hover: hover) { body, a, button { cursor: none; } }
 
 /* ---------------------------------------------------------------- chrome */
 .cursor { position: fixed; top: 0; left: 0; width: 0; height: 0; z-index: 1000; pointer-events: none; }
 .cursor::before { content: ''; position: absolute; width: 14px; height: 14px; left: -7px; top: -7px; border-radius: 50%; background: var(--orange); border: 2px solid var(--cream); box-shadow: 0 0 0 1px var(--ink); transition: transform 0.3s var(--spring); }
 .cursor.big::before { transform: scale(3); background: var(--cream); mix-blend-mode: normal; opacity: 0.9; }
-@media (pointer: coarse) { .cursor { display: none; } }
+@media not (any-pointer: fine) { .cursor { display: none; } }
 
 .progress { position: fixed; top: 0; left: 0; right: 0; height: 5px; z-index: 600; background: var(--orange); transform-origin: 0 50%; transform: scaleX(0); }
 
@@ -264,7 +264,7 @@ section[id] { scroll-margin-top: 20px; }
 
 /* cursor trail */
 .trail { position: fixed; top: 0; left: 0; z-index: 998; pointer-events: none; border-radius: 50%; border: 2px solid var(--ink); will-change: transform; }
-@media (pointer: coarse) { .trail { display: none; } }
+@media not (any-pointer: fine) { .trail { display: none; } }
 
 .hero > * { position: relative; z-index: 1; }
 .hero > .badge { position: absolute; }
@@ -293,7 +293,7 @@ section[id] { scroll-margin-top: 20px; }
 .burst.s1, .burst.s3 { clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); border: 0; border-radius: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; }
 .burst.s1 { background: var(--cream); }
 .burst.s3 { background: #D4DE95; }
-@media (pointer: coarse) { .spark { display: none; } }
+@media not (any-pointer: fine) { .spark { display: none; } }
 @media (prefers-reduced-motion: reduce) { .spark { display: none; } }
 
 /* hero: warm beige with soft matcha light, plus the star-field canvas */
