@@ -482,7 +482,7 @@ function Sky() {
     const hero = canvas?.parentElement
     const ctx = canvas?.getContext('2d')
     if (!ctx || !hero) return
-    const COLS = ['#ff6a1a', '#8fb339', '#ffb020', '#1e3a14', '#8fb339', '#ff6a1a']
+    const COLS = ['#e8672a', '#636B2F', '#D4DE95', '#3D4127', '#D4DE95', '#e8672a']
     let W = 0
     let H = 0
     let dpr = 1
@@ -600,7 +600,7 @@ function NameParticles() {
     const hero = canvas?.parentElement
     const ctx = canvas?.getContext('2d')
     if (!ctx || !hero) return
-    const COLS = ['#15260e', '#ff6a1a']
+    const COLS = ['#3D4127', '#e8672a']
     let P = null
     let W = 0
     let H = 0
@@ -802,7 +802,7 @@ const MAGNETIC = '.btn, .nav a, .badge, .chip, .case-toggle, .pill, .lib-links a
 function useCursorFx() {
   useEffect(() => {
     if (bus.reduced || !matchMedia('(pointer: fine)').matches) return
-    const COLORS = ['#ff6a1a', '#fbf4de', '#1e3a14', '#c9de7e']
+    const COLORS = ['#e8672a', '#D4DE95', '#3D4127', '#D4DE95']
     const N = 12
     const blobs = Array.from({ length: N }, (_, i) => {
       const el = document.createElement('span')
@@ -819,7 +819,7 @@ function useCursorFx() {
     const mags = new Map()
     let raf = 0
 
-    const SPARK = ['#ff6a1a', '#1e3a14', '#fbf4de', '#ffd23f', '#c9de7e']
+    const SPARK = ['#e8672a', '#3D4127', '#D4DE95', '#D4DE95', '#D4DE95']
     let lastSpark = { x: -999, y: -999 }
     const spawnSpark = (x, y) => {
       const el = document.createElement('i')
@@ -1057,7 +1057,7 @@ export default function App() {
           </div>
         </section>
 
-        <section id="work" className="sec blk blk-orange">
+        <section id="work" className="sec blk blk-cream">
           <h2 data-reveal>
             <span className="idx mono">04</span> Live <em>work</em>
           </h2>
