@@ -312,7 +312,6 @@ section[id] { scroll-margin-top: 20px; }
 /* readable text on orange fills */
 .btn.solid, .nav .cta-pill, .pill:nth-child(1), .ticker, .hl, .chip.cert, .node.out, .case-toggle:hover, .chip:hover { color: var(--on-orange); }
 .blk-deep .btn.solid { color: var(--on-orange); }
-@media (pointer: coarse) { .hint-fine { display: none; } }
 
 /* photo sticker in the hero */
 .me { position: absolute; z-index: 2; top: 15vh; right: clamp(24px, 7vw, 120px); width: clamp(150px, 15vw, 230px); margin: 0; padding: 8px 8px 0; background: var(--cream); border: 2px solid var(--ink); border-radius: 18px; box-shadow: 7px 7px 0 var(--ink); transform: rotate(4deg) translateY(40px); opacity: 0; transition: transform 0.7s var(--spring) 1s, opacity 0.5s 1s, box-shadow 0.3s; }

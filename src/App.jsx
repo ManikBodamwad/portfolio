@@ -1167,7 +1167,7 @@ export default function App() {
             </a>
           </div>
           <footer className="foot mono">
-            © {new Date().getFullYear()} Manik Bodamwad · built with React + canvas<span className="hint-fine"> · move your mouse, click anywhere</span>
+            © {new Date().getFullYear()} Manik Bodamwad · Designed and built by me
           </footer>
         </section>
       </main>
