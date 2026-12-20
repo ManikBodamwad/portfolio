@@ -5,6 +5,8 @@ export const links = {
   linkedin: 'https://www.linkedin.com/in/manik-bodamwad-814b331a6/',
   github: 'https://github.com/ManikBodamwad',
   pypi: 'https://pypi.org/user/ManikBodamwad/',
+  // assembled at runtime so the address isn't sitting in the page as plain text
+  email: ['manikwork24', 'gmail.com'].join('@'),
 }
 
 export const stats = [
@@ -53,7 +55,14 @@ export const experience = [
     org: 'VJTI Mumbai',
     role: 'B.Tech · Electronics & Telecommunications',
     when: '2020 – 2024',
-    body: 'Built an IoT and machine-learning system for crop-disease detection as the final-year project.',
+    body: 'Veermata Jijabai Technological Institute. Built an IoT and machine-learning system for crop-disease detection as the final-year project.',
+    highlight: null,
+  },
+  {
+    org: 'Cambridge Vidyalaya & Junior College',
+    role: 'Schooling · Nanded',
+    when: '2017 – 2020',
+    body: 'Class X and XII, Maharashtra state board.',
     highlight: null,
   },
 ]

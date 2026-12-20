@@ -376,13 +376,13 @@ function Letters({ text, start = 0 }) {
 
 function Badge() {
   return (
-    <a className="badge" href={links.linkedin} target="_blank" rel="noreferrer" data-hover aria-label="Connect on LinkedIn">
+    <a className="badge" href={links.linkedin} target="_blank" rel="noreferrer" data-hover aria-label="Connect on LinkedIn (open to advisory, product and founder conversations)">
       <svg viewBox="0 0 200 200" aria-hidden="true">
         <defs>
           <path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" />
         </defs>
         <text>
-          <textPath href="#circ">open to founders · building ai systems · </textPath>
+          <textPath href="#circ">open to advisory · product · founders · </textPath>
         </text>
       </svg>
       <span className="core">↗</span>
@@ -1003,7 +1003,7 @@ export default function App() {
 
         <section id="experience" className="sec blk blk-sand">
           <h2 data-reveal>
-            <span className="idx mono">01</span> Where I’ve <em>worked</em>
+            <span className="idx mono">01</span> Work and <em>education</em>
           </h2>
           <ol className="timeline">
             {experience.map((x) => (
@@ -1107,15 +1107,18 @@ export default function App() {
 
         <section id="contact" className="sec contact blk blk-deep">
           <h2 data-reveal>
-            Building something <em>hard</em>?
+            Let’s <em>talk</em>.
           </h2>
           <p className="sec-sub" data-reveal>
-            I like early-stage teams with real problems in AI infrastructure, evaluation and cost.
-            Say hello.
+            Hiring for technology advisory or product, or building something hard in AI
+            infrastructure, evaluation and cost? Say hello.
           </p>
           <div className="cta" data-reveal>
             <a className="btn solid big" href={links.linkedin} target="_blank" rel="noreferrer">
               Message me on LinkedIn ↗
+            </a>
+            <a className="btn big" href={`mailto:${links.email}`}>
+              Email ↗
             </a>
             <a className="btn big" href={links.github} target="_blank" rel="noreferrer">
               GitHub ↗
