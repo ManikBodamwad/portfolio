@@ -30,7 +30,7 @@ function Boot({ onEnter }) {
   useEffect(() => {
     let p = 0
     const id = setInterval(() => {
-      p = Math.min(100, p + 1 + Math.random() * 3.2)
+      p = Math.min(100, p + 2 + Math.random() * 4.5)
       setProgress(Math.floor(p))
       if (p >= 100) clearInterval(id)
     }, 38)
@@ -110,6 +110,16 @@ function Boot({ onEnter }) {
   })
 
   const ready = progress >= 100
+
+  // Don't make visitors work for it: enter on its own shortly after loading,
+  // unless they have already started holding.
+  useEffect(() => {
+    if (!ready) return
+    const id = setTimeout(() => {
+      if (!holding.current && holdVal.current === 0) complete()
+    }, 550)
+    return () => clearTimeout(id)
+  }, [ready, complete])
   const circ = 2 * Math.PI * 44
 
   return (
@@ -141,9 +151,9 @@ function Boot({ onEnter }) {
               strokeDashoffset={circ * (1 - (ready ? hold : progress / 100))}
             />
           </svg>
-          <span className="hold-label mono">{ready ? (hold > 0 ? 'KEEP HOLDING' : 'HOLD TO ENTER') : 'LOADING'}</span>
+          <span className="hold-label mono">{ready ? (hold > 0 ? 'KEEP HOLDING' : 'ENTERING') : 'LOADING'}</span>
         </button>
-        <p className="boot-hint mono">{ready ? 'press and hold · or hold space' : 'warming up the stars'}</p>
+        <p className="boot-hint mono">{ready ? 'tap or hold to go in now' : 'warming up the stars'}</p>
       </div>
 
       <div className="boot-count" aria-hidden="true">
@@ -1115,7 +1125,7 @@ export default function App() {
             </a>
           </div>
           <footer className="foot mono">
-            © {new Date().getFullYear()} Manik Bodamwad · built with React + canvas · move your mouse, click anywhere
+            © {new Date().getFullYear()} Manik Bodamwad · built with React + canvas<span className="hint-fine"> · move your mouse, click anywhere</span>
           </footer>
         </section>
       </main>
