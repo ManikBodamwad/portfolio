@@ -374,6 +374,26 @@ function Letters({ text, start = 0 }) {
   )
 }
 
+/* mailto: does nothing on devices with no mail app, so the click also copies the
+   address and says so. The mailto still fires for people who do have a mail app. */
+function EmailLink({ className, children }) {
+  const [copied, setCopied] = useState(false)
+  const onClick = () => {
+    navigator.clipboard
+      ?.writeText(links.email)
+      .then(() => {
+        setCopied(true)
+        setTimeout(() => setCopied(false), 2400)
+      })
+      .catch(() => {})
+  }
+  return (
+    <a className={className} href={`mailto:${links.email}`} onClick={onClick} aria-live="polite">
+      {copied ? 'Address copied ✓' : children}
+    </a>
+  )
+}
+
 function Badge() {
   return (
     <a className="badge" href={links.linkedin} target="_blank" rel="noreferrer" data-hover aria-label="Connect on LinkedIn (open to advisory, product and founder conversations)">
@@ -999,9 +1019,7 @@ export default function App() {
             <a className="btn" href={links.linkedin} target="_blank" rel="noreferrer">
               Let’s talk ↗
             </a>
-            <a className="btn ghost" href={`mailto:${links.email}`}>
-              Email
-            </a>
+            <EmailLink className="btn ghost">Email</EmailLink>
           </div>
           <Badge />
         </header>
@@ -1130,9 +1148,7 @@ export default function App() {
             <a className="btn solid big" href={links.linkedin} target="_blank" rel="noreferrer">
               Message me on LinkedIn ↗
             </a>
-            <a className="btn big" href={`mailto:${links.email}`}>
-              Email ↗
-            </a>
+            <EmailLink className="btn big">Email ↗</EmailLink>
             <a className="btn big" href={links.github} target="_blank" rel="noreferrer">
               GitHub ↗
             </a>
@@ -1141,7 +1157,7 @@ export default function App() {
             </a>
           </div>
           <p className="mail-line mono" data-reveal>
-            or write to <a href={`mailto:${links.email}`}>{links.email}</a>
+            or write to <EmailLink>{links.email}</EmailLink>
           </p>
           <footer className="foot mono">
             © {new Date().getFullYear()} Manik Bodamwad · built with React + canvas<span className="hint-fine"> · move your mouse, click anywhere</span>
