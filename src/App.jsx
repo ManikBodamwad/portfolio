@@ -591,18 +591,15 @@ function Sky() {
   return <canvas className="sky-canvas" ref={ref} aria-hidden="true" />
 }
 
-/* Fixed particle scene behind the hero and the "morph" runway. A sphere of dust
-   rotates, leans away from the cursor, bursts on click, and as you scroll it
-   unwinds into a spiral galaxy. Later sections are opaque and slide over it. */
+/* Fixed particle orb behind the hero. A sphere of dust rotates, leans away from
+   the cursor and bursts on click. Later sections are opaque and slide over it. */
 function Galaxy() {
   const ref = useRef(null)
   useEffect(() => {
     const canvas = ref.current
     const ctx = canvas?.getContext('2d')
     const hero = document.getElementById('top')
-    const morph = document.getElementById('morph')
-    if (!ctx || !hero || !morph) return
-    const caps = [...morph.querySelectorAll('.morph-cap')]
+    if (!ctx || !hero) return
     // colour buckets: ink, olive, lime, orange
     const COLS = ['#3D4127', '#636B2F', '#D4DE95', '#e8672a']
     let W = 0
@@ -615,7 +612,6 @@ function Galaxy() {
     const mouse = { x: -9999, y: -9999 }
     const shocks = []
     let prog = 0
-    let limit = 1
 
     const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5
 
@@ -652,31 +648,23 @@ function Galaxy() {
         col[i] = bulge ? (Math.random() < 0.55 ? 3 : 2) : rr > 0.7 ? (Math.random() < 0.5 ? 2 : 1) : Math.random() < 0.08 ? 3 : Math.random() < 0.5 ? 0 : 1
       }
       order = [0, 1, 2, 3]
-      const L = hero.offsetHeight + morph.offsetHeight - H
-      limit = Math.max(1, L * 0.86)
     }
 
     const frame = (now) => {
       raf = requestAnimationFrame(frame)
       const sy0 = scrollY
-      const end = morph.offsetTop + morph.offsetHeight
+      const end = hero.offsetTop + hero.offsetHeight
       if (sy0 > end) {
         canvas.style.visibility = 'hidden'
         return
       }
       canvas.style.visibility = 'visible'
       const t = now / 1000
-      const target = Math.min(1, Math.max(0, sy0 / limit))
+      const target = 0 // orb only: no scroll-driven morph
       prog += (target - prog) * (bus.reduced ? 1 : 0.07)
       const e = prog < 0.5 ? 4 * prog * prog * prog : 1 - Math.pow(-2 * prog + 2, 3) / 2
 
       // captions fade in and out along the scroll
-      caps.forEach((c) => {
-        const v = Math.max(0, Math.min(1, (prog - 0.35) / 0.25))
-        c.style.opacity = v
-        c.style.transform = `translateY(${(1 - v) * 16}px)`
-      })
-
       const wide = W > 900
       const cx = W * (wide ? 0.68 - 0.18 * e : 0.5)
       const cy = H * (wide ? 0.5 : 0.46 - 0.04 * e)
@@ -774,7 +762,7 @@ function Galaxy() {
       mouse.x = mouse.y = -9999
     }
     const onDown = (e) => {
-      if (scrollY > morph.offsetTop + morph.offsetHeight) return
+      if (scrollY > hero.offsetTop + hero.offsetHeight) return
       shocks.push({ x: e.clientX, y: e.clientY, t: performance.now() })
     }
     let rt = 0
@@ -994,14 +982,6 @@ export default function App() {
           </div>
           <Badge />
         </header>
-
-        <section className="morph" id="morph" aria-label="Measure, afford, trust">
-          <div className="morph-in">
-            <p className="morph-cap">
-              <span>Measure it.</span> <span>Afford it.</span> <span>Trust it.</span>
-            </p>
-          </div>
-        </section>
 
         <Ticker />
 
