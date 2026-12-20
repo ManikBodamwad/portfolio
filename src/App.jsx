@@ -806,74 +806,6 @@ function Galaxy() {
 }
 
 
-/* Pixel dissolve: a strip of squares at the bottom of the galaxy scene fills in
-   (accent flash first, then solid) as it scrolls up, wiping into the next section. */
-function PixelEdge() {
-  const ref = useRef(null)
-  useEffect(() => {
-    const c = ref.current
-    const ctx = c?.getContext('2d')
-    if (!ctx) return
-    const CELL = 26
-    const NEXT = '#D4DE95'
-    let W = 0
-    let H = 0
-    let dpr = 1
-    let cols = 0
-    let rows = 0
-    let thr = []
-    let acc = []
-    let raf = 0
-    const build = () => {
-      const r = c.getBoundingClientRect()
-      dpr = Math.min(devicePixelRatio || 1, 2)
-      W = r.width
-      H = r.height
-      c.width = Math.ceil(W * dpr)
-      c.height = Math.ceil(H * dpr)
-      cols = Math.ceil(W / CELL)
-      rows = Math.ceil(H / CELL)
-      thr = []
-      acc = []
-      for (let i = 0; i < cols * rows; i++) {
-        const row = Math.floor(i / cols)
-        thr.push((1 - row / rows) * 0.62 + Math.random() * 0.36)
-        const q = Math.random()
-        acc.push(q < 0.16 ? '#e8672a' : q < 0.3 ? '#3D4127' : q < 0.45 ? '#636B2F' : '')
-      }
-      draw()
-    }
-    const draw = () => {
-      raf = 0
-      const r = c.getBoundingClientRect()
-      const vh = innerHeight
-      if (r.bottom < 0 || r.top > vh) return
-      const q = bus.reduced ? 1 : Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.5)))
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      ctx.clearRect(0, 0, W, H)
-      for (let i = 0; i < thr.length; i++) {
-        if (q < thr[i]) continue
-        const x = (i % cols) * CELL
-        const y = Math.floor(i / cols) * CELL
-        ctx.fillStyle = acc[i] && q < thr[i] + 0.16 ? acc[i] : NEXT
-        ctx.fillRect(x, y, CELL + 0.5, CELL + 0.5)
-      }
-    }
-    const req = () => {
-      if (!raf) raf = requestAnimationFrame(draw)
-    }
-    build()
-    addEventListener('scroll', req, { passive: true })
-    addEventListener('resize', build)
-    return () => {
-      cancelAnimationFrame(raf)
-      removeEventListener('scroll', req)
-      removeEventListener('resize', build)
-    }
-  }, [])
-  return <canvas className="pixel-edge" ref={ref} aria-hidden="true" />
-}
-
 /* Cursor effects: squishy blob trail, magnetic buttons, sparkle trail.
    One rAF loop; desktop pointers only; skipped for reduced motion. */
 const MAGNETIC = '.btn, .nav a, .badge, .chip, .case-toggle, .pill, .lib-links a'
@@ -1069,7 +1001,6 @@ export default function App() {
               <span>Measure it.</span> <span>Afford it.</span> <span>Trust it.</span>
             </p>
           </div>
-          <PixelEdge />
         </section>
 
         <Ticker />
