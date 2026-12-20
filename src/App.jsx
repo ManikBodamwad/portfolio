@@ -591,209 +591,227 @@ function Sky() {
   return <canvas className="sky-canvas" ref={ref} aria-hidden="true" />
 }
 
-/* Name built from particles: they swirl in on entry, scatter from the cursor and
-   from clicks, then spring back. The h1 stays in the DOM (hidden) for a11y/SEO. */
-function NameParticles() {
+/* Fixed particle scene behind the hero and the "morph" runway. A sphere of dust
+   rotates, leans away from the cursor, bursts on click, and as you scroll it
+   unwinds into a spiral galaxy. Later sections are opaque and slide over it. */
+function Galaxy() {
   const ref = useRef(null)
   useEffect(() => {
     const canvas = ref.current
-    const hero = canvas?.parentElement
     const ctx = canvas?.getContext('2d')
-    if (!ctx || !hero) return
-    const COLS = ['#3D4127', '#e8672a']
-    let P = null
+    const hero = document.getElementById('top')
+    const morph = document.getElementById('morph')
+    if (!ctx || !hero || !morph) return
+    const caps = [...morph.querySelectorAll('.morph-cap')]
+    // colour buckets: ink, olive, lime, orange
+    const COLS = ['#3D4127', '#636B2F', '#D4DE95', '#e8672a']
     let W = 0
     let H = 0
     let dpr = 1
+    let N = 0
     let raf = 0
-    let visible = true
-    let builtOnce = false
+    let sx, sy, sz, gx, gy, gz, rnd, ox, oy, size, col, px, py, pz
+    let order = []
     const mouse = { x: -9999, y: -9999 }
+    const shocks = []
+    let prog = 0
+    let limit = 1
+
+    const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5
 
     const build = () => {
-      const h1 = hero.querySelector('h1')
-      const words = [...h1.querySelectorAll('.word')]
-      const hr = hero.getBoundingClientRect()
       dpr = Math.min(devicePixelRatio || 1, 2)
-      W = Math.ceil(hr.width)
-      H = Math.ceil(hr.height)
+      W = innerWidth
+      H = innerHeight
       canvas.width = W * dpr
       canvas.height = H * dpr
-      const off = document.createElement('canvas')
-      off.width = W
-      off.height = H
-      const o = off.getContext('2d', { willReadFrequently: true })
-      const cs = getComputedStyle(h1)
-      const fs = parseFloat(cs.fontSize)
-      o.fillStyle = '#000'
-      o.textBaseline = 'alphabetic'
-      words.forEach((w, i) => {
-        const r = w.getBoundingClientRect()
-        o.font = `${i === 1 ? 'italic ' : ''}400 ${fs}px ${cs.fontFamily}`
-        if ('letterSpacing' in o) o.letterSpacing = cs.letterSpacing
-        const text = w.textContent
-        const m = o.measureText(text)
-        const A = m.fontBoundingBoxAscent ?? fs * 0.9
-        const D = m.fontBoundingBoxDescent ?? fs * 0.25
-        o.fillText(text, r.left - hr.left, r.top - hr.top + (r.height - (A + D)) / 2 + A + fs * 0.09)
-      })
-      const data = o.getImageData(0, 0, W, H).data
-      let step = Math.max(2, Math.round(fs / 90))
-      let pts
-      for (;;) {
-        pts = [[], []]
-        for (let y = 0; y < H; y += step) {
-          for (let x = 0; x < W; x += step) {
-            if (data[(y * W + x) * 4 + 3] > 120) {
-              const wi = y > (words[1].getBoundingClientRect().top - hr.top) ? 1 : 0
-              pts[wi].push(x + (Math.random() - 0.5) * step * 0.6, y + (Math.random() - 0.5) * step * 0.6)
-            }
-          }
-        }
-        if ((pts[0].length + pts[1].length) / 2 < 36000) break
-        step++
+      N = Math.round(Math.min(7000, Math.max(2400, (W * H) / 150)))
+      const f32 = () => new Float32Array(N)
+      sx = f32(); sy = f32(); sz = f32()
+      gx = f32(); gy = f32(); gz = f32()
+      rnd = f32(); ox = f32(); oy = f32(); size = f32()
+      px = f32(); py = f32(); pz = f32()
+      col = new Uint8Array(N)
+      const golden = Math.PI * (3 - Math.sqrt(5))
+      for (let i = 0; i < N; i++) {
+        const y = 1 - (2 * (i + 0.5)) / N
+        const r = Math.sqrt(1 - y * y)
+        sx[i] = Math.cos(i * golden) * r
+        sy[i] = y
+        sz[i] = Math.sin(i * golden) * r
+        // galaxy: bulge + three arms
+        const bulge = Math.random() < 0.2
+        const rr = bulge ? Math.pow(Math.random(), 1.6) * 0.2 : 0.08 + Math.pow(Math.random(), 0.75) * 0.92
+        const arm = (i % 3) * ((Math.PI * 2) / 3)
+        const ang = arm + rr * 4.3 + gauss() * (bulge ? 3 : 0.42 * (1.1 - rr))
+        gx[i] = Math.cos(ang) * rr
+        gz[i] = Math.sin(ang) * rr
+        gy[i] = gauss() * (bulge ? 0.12 : 0.045 * (1.2 - rr))
+        rnd[i] = Math.random()
+        size[i] = 1 + Math.pow(Math.random(), 2) * 2.2
+        col[i] = bulge ? (Math.random() < 0.55 ? 3 : 2) : rr > 0.7 ? (Math.random() < 0.5 ? 2 : 1) : Math.random() < 0.08 ? 3 : Math.random() < 0.5 ? 0 : 1
       }
-      const flat = [...pts[0], ...pts[1]]
-      const n = flat.length / 2
-      const bounds = [pts[0].length / 2, n]
-      const q = {
-        n,
-        bounds,
-        x: new Float32Array(n),
-        y: new Float32Array(n),
-        vx: new Float32Array(n),
-        vy: new Float32Array(n),
-        tx: new Float32Array(n),
-        ty: new Float32Array(n),
-        ang: new Float32Array(n),
-        rad: new Float32Array(n),
-        ph: new Float32Array(n),
-        live: new Uint8Array(n),
-        size: step * 1.0 + 0.4,
-      }
-      const R = Math.max(W, H) * 0.7
-      for (let i = 0; i < n; i++) {
-        q.tx[i] = flat[i * 2]
-        q.ty[i] = flat[i * 2 + 1]
-        q.ang[i] = Math.random() * Math.PI * 2
-        q.rad[i] = (0.35 + Math.random() * 0.75) * R
-        q.ph[i] = Math.random()
-        if (builtOnce || bus.reduced) {
-          q.x[i] = q.tx[i]
-          q.y[i] = q.ty[i]
-          q.live[i] = 1
-        }
-      }
-      P = q
-      builtOnce = true
-      hero.classList.add('has-particles')
+      order = [0, 1, 2, 3]
+      const L = hero.offsetHeight + morph.offsetHeight - H
+      limit = Math.max(1, L * 0.86)
     }
 
     const frame = (now) => {
       raf = requestAnimationFrame(frame)
-      if (!P || !visible) return
-      const t0 = bus.enteredAt
-      const { n, x, y, vx, vy, tx, ty, ang, rad, ph, live } = P
-      for (let i = 0; i < n; i++) {
-        if (!live[i]) {
-          const u = t0 === null ? 0 : Math.min(1, Math.max(0, (now - t0 - 250 - ph[i] * 900) / 1500))
-          const e = 1 - Math.pow(1 - u, 3)
-          const a = ang[i] + (1 - e) * 5.5
-          const r = rad[i] * (1 - e)
-          x[i] = tx[i] + Math.cos(a) * r
-          y[i] = ty[i] + Math.sin(a) * r
-          if (u >= 1) {
-            live[i] = 1
-            x[i] = tx[i]
-            y[i] = ty[i]
-          }
-          continue
-        }
-        let ax = (tx[i] - x[i]) * 0.055
-        let ay = (ty[i] - y[i]) * 0.055
-        const dx = x[i] - mouse.x
-        const dy = y[i] - mouse.y
-        const d2 = dx * dx + dy * dy
-        if (d2 < 12100) {
-          const d = Math.sqrt(d2) || 1
-          const f = (1 - d / 110) * (1 - d / 110) * 7
-          ax += (dx / d) * f
-          ay += (dy / d) * f
-        }
-        vx[i] = (vx[i] + ax) * 0.86
-        vy[i] = (vy[i] + ay) * 0.86
-        x[i] += vx[i]
-        y[i] += vy[i]
+      const sy0 = scrollY
+      const end = morph.offsetTop + morph.offsetHeight
+      if (sy0 > end) {
+        canvas.style.visibility = 'hidden'
+        return
       }
+      canvas.style.visibility = 'visible'
+      const t = now / 1000
+      const target = Math.min(1, Math.max(0, sy0 / limit))
+      prog += (target - prog) * (bus.reduced ? 1 : 0.07)
+      const e = prog < 0.5 ? 4 * prog * prog * prog : 1 - Math.pow(-2 * prog + 2, 3) / 2
+
+      // captions fade in and out along the scroll
+      const win = [
+        [0.12, 0.2, 0.42, 0.52],
+        [0.42, 0.52, 0.68, 0.76],
+        [0.8, 0.88, 1.1, 1.2],
+      ]
+      caps.forEach((c, i) => {
+        const [a, b, d, f] = win[i] || win[0]
+        const o = prog < b ? (prog - a) / (b - a) : prog < d ? 1 : (f - prog) / (f - d)
+        const v = Math.max(0, Math.min(1, o))
+        c.style.opacity = v
+        c.style.transform = `translateY(${(1 - v) * 24}px)`
+      })
+
+      const wide = W > 900
+      const cx = W * (wide ? 0.68 - 0.18 * e : 0.5)
+      const cy = H * (wide ? 0.5 : 0.46 - 0.04 * e)
+      const R = Math.min(W * (wide ? 0.5 : 0.9), H * 0.78) * (0.5 + 0.28 * e)
+      const rotY = (bus.reduced ? 0.6 : t * 0.14) + prog * 2.2 + (mouse.x > -999 ? ((mouse.x / W) - 0.5) * 0.5 : 0)
+      const tilt = 0.28 + 0.92 * e + (mouse.y > -999 ? ((mouse.y / H) - 0.5) * 0.25 : 0)
+      const cY = Math.cos(rotY), sY = Math.sin(rotY)
+      const cX = Math.cos(tilt), sX = Math.sin(tilt)
+
+      // shockwaves from clicks
+      for (let k = shocks.length - 1; k >= 0; k--) {
+        if (now - shocks[k].t > 1300) shocks.splice(k, 1)
+      }
+
+      for (let i = 0; i < N; i++) {
+        const local = Math.min(1, Math.max(0, e * 1.5 - rnd[i] * 0.5))
+        const m = local * local * (3 - 2 * local)
+        let x = sx[i] + (gx[i] * 1.1 - sx[i]) * m
+        let y = sy[i] + (gy[i] * 1.1 - sy[i]) * m
+        let z = sz[i] + (gz[i] * 1.1 - sz[i]) * m
+        // swirl while in transit
+        const tw = Math.sin(m * Math.PI) * 1.6
+        const ca = Math.cos(tw), sa = Math.sin(tw)
+        const x1 = x * ca - z * sa
+        const z1 = x * sa + z * ca
+        // rotate around Y, then tilt around X
+        const x2 = x1 * cY + z1 * sY
+        const z2 = -x1 * sY + z1 * cY
+        const y3 = y * cX - z2 * sX
+        const z3 = y * sX + z2 * cX
+        const persp = 1 / (1.25 - z3 * 0.32)
+        let X = cx + x2 * R * persp
+        let Y = cy + y3 * R * persp
+
+        if (!bus.reduced) {
+          // cursor push
+          const dx = X - mouse.x
+          const dy = Y - mouse.y
+          const d2 = dx * dx + dy * dy
+          let tx = 0
+          let ty = 0
+          if (d2 < 19600) {
+            const d = Math.sqrt(d2) || 1
+            const k = (1 - d / 140) * 46
+            tx = (dx / d) * k
+            ty = (dy / d) * k
+          }
+          for (let s = 0; s < shocks.length; s++) {
+            const sh = shocks[s]
+            const age = (now - sh.t) / 1000
+            const ring = age * 640
+            const ddx = X - sh.x
+            const ddy = Y - sh.y
+            const dd = Math.sqrt(ddx * ddx + ddy * ddy) || 1
+            const diff = Math.abs(dd - ring)
+            if (diff < 70) {
+              const k = (1 - diff / 70) * (1 - age / 1.3) * 60
+              tx += (ddx / dd) * k
+              ty += (ddy / dd) * k
+            }
+          }
+          ox[i] += (tx - ox[i]) * 0.14
+          oy[i] += (ty - oy[i]) * 0.14
+          X += ox[i]
+          Y += oy[i]
+        }
+        px[i] = X
+        py[i] = Y
+        pz[i] = z3
+      }
+
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, W, H)
-      const s = P.size
-      let from = 0
-      for (let c = 0; c < 2; c++) {
-        if (c === 1) {
-          // dark outline under the orange surname
-          ctx.fillStyle = COLS[0]
-          ctx.beginPath()
-          const o = s + 2.8
-          for (let i = from; i < P.bounds[c]; i++) ctx.rect(x[i] - o / 2, y[i] - o / 2, o, o)
-          ctx.fill()
+      for (let pass = 0; pass < 2; pass++) {
+        ctx.globalAlpha = pass === 0 ? 0.42 : 0.9
+        for (let c = 0; c < 4; c++) {
+          ctx.fillStyle = COLS[c]
+          for (let i = 0; i < N; i++) {
+            if (col[i] !== c) continue
+            const near = pz[i] >= 0
+            if (near !== (pass === 1)) continue
+            const s = size[i] * (0.75 + 0.5 * (pz[i] + 1) * 0.5) * (c === 3 ? 1.25 : 1)
+            ctx.fillRect(px[i] - s / 2, py[i] - s / 2, s, s)
+          }
         }
-        ctx.fillStyle = COLS[c]
-        ctx.beginPath()
-        for (let i = from; i < P.bounds[c]; i++) ctx.rect(x[i] - s / 2, y[i] - s / 2, s, s)
-        ctx.fill()
-        from = P.bounds[c]
       }
+      ctx.globalAlpha = 1
     }
 
     const onMove = (e) => {
-      if (bus.reduced) return
-      const r = canvas.getBoundingClientRect()
-      mouse.x = e.clientX - r.left
-      mouse.y = e.clientY - r.top
+      mouse.x = e.clientX
+      mouse.y = e.clientY
+    }
+    const onLeave = () => {
+      mouse.x = mouse.y = -9999
     }
     const onDown = (e) => {
-      if (bus.reduced || !P) return
-      const r = canvas.getBoundingClientRect()
-      const cx = e.clientX - r.left
-      const cy = e.clientY - r.top
-      for (let i = 0; i < P.n; i++) {
-        const dx = P.x[i] - cx
-        const dy = P.y[i] - cy
-        const d = Math.hypot(dx, dy)
-        if (d < 260) {
-          const f = (1 - d / 260) * 26
-          P.vx[i] += (dx / (d || 1)) * f
-          P.vy[i] += (dy / (d || 1)) * f
-        }
-      }
+      if (scrollY > morph.offsetTop + morph.offsetHeight) return
+      shocks.push({ x: e.clientX, y: e.clientY, t: performance.now() })
     }
     let rt = 0
     const onResize = () => {
       clearTimeout(rt)
       rt = setTimeout(build, 200)
     }
-    const io = new IntersectionObserver(([en]) => (visible = en.isIntersecting))
-    io.observe(hero)
-    document.fonts.ready.then(() => {
-      build()
-      raf = requestAnimationFrame(frame)
-    })
+    build()
+    raf = requestAnimationFrame(frame)
     addEventListener('pointermove', onMove)
     addEventListener('pointerdown', onDown)
+    document.addEventListener('pointerleave', onLeave)
     addEventListener('resize', onResize)
     return () => {
       cancelAnimationFrame(raf)
       clearTimeout(rt)
-      io.disconnect()
       removeEventListener('pointermove', onMove)
       removeEventListener('pointerdown', onDown)
+      document.removeEventListener('pointerleave', onLeave)
       removeEventListener('resize', onResize)
-      hero.classList.remove('has-particles')
     }
   }, [])
-  return <canvas className="name-canvas" ref={ref} aria-hidden="true" />
+  return (
+    <>
+      <div className="galaxy-bg" aria-hidden="true" />
+      <canvas className="galaxy-canvas" ref={ref} aria-hidden="true" />
+    </>
+  )
 }
+
 
 /* Cursor effects: squishy blob trail, magnetic buttons, sparkle trail.
    One rAF loop; desktop pointers only; skipped for reduced motion. */
@@ -938,6 +956,7 @@ export default function App() {
       )}
 
       <main className={`site ${leaving || entered ? 'live' : ''}`}>
+        <Galaxy />
         <nav className="nav mono">
           <a href="#top" className="brand">
             M.B
@@ -953,11 +972,10 @@ export default function App() {
 
         <header className="hero" id="top">
           <Sky />
-          <NameParticles />
           <div className="pills mono">
-            <span className="pill">Ex-PwC Advisory</span>
             <span className="pill">MBA · IIM Lucknow</span>
-            <span className="pill">AI systems</span>
+            <span className="pill">Ex-PwC Advisory</span>
+            <span className="pill">Tech advisory · Product</span>
           </div>
           <h1 aria-label="Manik Bodamwad">
             <span className="word">
@@ -968,9 +986,10 @@ export default function App() {
             </span>
           </h1>
           <p className="pitch">
-            I build AI systems you can <em>measure</em>, <em>afford</em> and <em>trust</em>. Nearly
-            two years shipping enterprise AI on AWS and Azure at PwC, and three open-source
-            libraries other engineers install.
+            I build AI systems, and I understand them down to the token. I make them{' '}
+            <em>measurable</em>, <em>affordable</em> and <em>trustworthy</em>. Two years shipping
+            enterprise AI on AWS and Azure at PwC; now at IIM Lucknow, taking that into technology
+            advisory and product.
           </p>
           <div className="cta">
             <a className="btn solid" href="#work">
@@ -982,6 +1001,18 @@ export default function App() {
           </div>
           <Badge />
         </header>
+
+        <section className="morph" id="morph" aria-label="From one idea to a system">
+          <div className="morph-in">
+            <p className="morph-cap serif">One idea,</p>
+            <p className="morph-cap serif">
+              becomes a <em>system</em>
+            </p>
+            <p className="morph-cap serif">
+              you can <em>measure</em>, <em>afford</em> and <em>trust</em>.
+            </p>
+          </div>
+        </section>
 
         <Ticker />
 
