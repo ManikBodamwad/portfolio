@@ -999,6 +999,9 @@ export default function App() {
             <a className="btn" href={links.linkedin} target="_blank" rel="noreferrer">
               Let’s talk ↗
             </a>
+            <a className="btn ghost" href={`mailto:${links.email}`}>
+              Email
+            </a>
           </div>
           <Badge />
         </header>
@@ -1137,6 +1140,9 @@ export default function App() {
               PyPI ↗
             </a>
           </div>
+          <p className="mail-line mono" data-reveal>
+            or write to <a href={`mailto:${links.email}`}>{links.email}</a>
+          </p>
           <footer className="foot mono">
             © {new Date().getFullYear()} Manik Bodamwad · built with React + canvas<span className="hint-fine"> · move your mouse, click anywhere</span>
           </footer>
