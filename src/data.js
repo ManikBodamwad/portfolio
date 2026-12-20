@@ -61,7 +61,7 @@ export const experience = [
     org: 'VJTI Mumbai',
     role: 'B.Tech · Electronics & Telecommunications',
     when: '2020 – 2024',
-    body: 'Veermata Jijabai Technological Institute, one of India’s oldest engineering colleges. Electronics and telecommunications gave me the fundamentals under everything I build now.',
+    body: 'Veermata Jijabai Technological Institute, founded in 1887 and one of India’s oldest engineering colleges. Electronics and telecommunications gave me the fundamentals under everything I build now.',
     points: [
       { k: 'Foundation', v: 'Signals, embedded systems and communications: how real hardware, data and software fit together' },
       { k: 'Project', v: 'Final-year IoT and machine-learning system for crop-disease detection, from farm sensors to a detection model' },
