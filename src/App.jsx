@@ -320,6 +320,9 @@ function Viewer({ project, onClose }) {
   return (
     <div className="viewer" role="dialog" aria-modal="true" aria-label={project.name} onClick={onClose}>
       <div className="viewer-card" onClick={(e) => e.stopPropagation()}>
+        <button className="viewer-x" onClick={onClose} aria-label="Close demo and go back" data-hover>
+          ✕
+        </button>
         <aside className="viewer-side">
           <div className="mono kicker">{project.kicker}</div>
           <h3>{project.name}</h3>
@@ -1012,6 +1015,12 @@ export default function App() {
             enterprise AI on AWS and Azure at PwC; now at IIM Lucknow, taking that into technology
             advisory and product.
           </p>
+          <ul className="proof mono" aria-label="Track record">
+            <li><b>3</b> PyPI libraries</li>
+            <li><b>8,000+</b> downloads</li>
+            <li><b>4</b> live apps</li>
+            <li><b>Ex-PwC</b> Tech Consulting</li>
+          </ul>
           <div className="cta">
             <a className="btn solid" href="#work">
               See what I’ve shipped
@@ -1159,6 +1168,9 @@ export default function App() {
               Message me on LinkedIn ↗
             </a>
             <EmailLink className="btn big">Email ↗</EmailLink>
+            <a className="btn big" href="/Manik_Bodamwad_CV.pdf" download="Manik_Bodamwad_CV.pdf">
+              CV (PDF) ↓
+            </a>
             <a className="btn big" href={links.github} target="_blank" rel="noreferrer">
               GitHub ↗
             </a>
